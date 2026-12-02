@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
   Check,
   ExternalLink,
   Link2,
@@ -8,6 +10,7 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  Wallet,
 } from 'lucide-react';
 import { AylalConnectButton } from '../../components/AylalConnectButton';
 import {
@@ -318,20 +321,81 @@ export function BrandJourneyPage({
     }, 450);
   };
 
+  const completedStepsCount = visibleSteps.filter((s) => isStepDone(s.id)).length;
+  const completionPct = totalStepsCount > 0 ? Math.round((completedStepsCount / totalStepsCount) * 100) : 0;
+  const primaryDomainObj = project.domains.find((d) => d.isPrimary) || project.domains[0] || null;
+  const chosenThemeObj = STUDIO_THEMES.find((t) => t.id === project.themeId) || null;
+  const chosenHostingObj = HOSTING_PLANS.find((p) => p.id === project.hostingPlanId) || null;
+  const activeStepMeta = visibleSteps.find((s) => s.id === activeStep) || visibleSteps[0];
+
+  const getStepSummary = (n: number): string => {
+    if (n === 1) {
+      if (!primaryDomainObj) return 'Aucun domaine réservé';
+      return project.domains.length > 1
+        ? `${primaryDomainObj.name}${primaryDomainObj.tld} (+${project.domains.length - 1})`
+        : `${primaryDomainObj.name}${primaryDomainObj.tld}`;
+    }
+    if (n === 2) {
+      if (project.ompic.status === 'done') return 'Marque enregistrée';
+      if (project.ompic.status === 'filed') return 'Dépôt effectué';
+      return project.ompic.searched ? 'Recherche validée' : 'À vérifier sur DirectInfo';
+    }
+    if (n === 3) return selectedLogo ? selectedLogo.label : 'Aucun logo sélectionné';
+    if (n === 4) {
+      const count = (project.syncedProducts || []).length || project.selectedProductIds.length;
+      return count > 0 ? `${count} article${count > 1 ? 's' : ''} prêt${count > 1 ? 's' : ''}` : 'Aucun produit';
+    }
+    if (n === 5) {
+      return project.sim.saved.length > 0
+        ? `${project.sim.saved.length} visuel${project.sim.saved.length > 1 ? 's' : ''} enregistré${project.sim.saved.length > 1 ? 's' : ''}`
+        : 'Aucune simulation';
+    }
+    if (n === 6) return chosenThemeObj ? chosenThemeObj.name : 'À sélectionner';
+    if (n === 7) return chosenHostingObj ? `${chosenHostingObj.name} · ${formatMad(chosenHostingObj.priceMad)}/m` : 'À sélectionner';
+    if (n === 8) return project.launch?.finished ? 'Boutique en ligne' : 'Vérification finale';
+    return '';
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#0E8C8A]">
-            {hasAylalFabric
-              ? `AYLAL Studio de marque · Parcours ${totalStepsCount} étapes`
-              : `AYLAL Studio · Domaine, hébergement & boutique (${totalStepsCount} étapes)`}
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">
-            {project.brandName}
-          </h1>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          {selectedLogo?.src && (
+            <div
+              className="w-12 h-12 rounded-xl border border-slate-200 p-1.5 flex items-center justify-center shrink-0"
+              style={{ backgroundColor: selectedLogo.bg || '#F8FAFC' }}
+            >
+              <img
+                src={selectedLogo.src}
+                alt={project.brandName}
+                className="max-w-full max-h-full object-contain"
+              />
+            </div>
+          )}
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#0E8C8A]">
+              {hasAylalFabric
+                ? `AYLAL Studio de marque · Parcours ${totalStepsCount} étapes`
+                : `AYLAL Studio · Domaine, hébergement & boutique (${totalStepsCount} étapes)`}
+            </p>
+            <div className="flex flex-wrap items-baseline gap-2.5 mt-0.5">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                {project.brandName}
+              </h1>
+              {primaryDomainObj && (
+                <span className="text-xs font-mono font-semibold text-slate-500">
+                  · {primaryDomainObj.name}
+                  {primaryDomainObj.tld}
+                </span>
+              )}
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" size="sm" onClick={() => setWalletOpen(true)}>
+            <Wallet className="w-3.5 h-3.5 text-[#0E8C8A]" />
+            <span className="tabular-nums">{formatMad(currentUser.walletMad)}</span>
+          </Button>
           {hasAylalFabric && (
             <Button variant="secondary" size="sm" onClick={() => navigateTo('/models')}>
               Bibliothèque mannequins
@@ -343,11 +407,49 @@ export function BrandJourneyPage({
         </div>
       </div>
 
+      {/* Studio completion strip */}
+      <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3.5 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-slate-900">
+              Progression du lancement
+            </span>
+            <span className="text-slate-500">
+              · Étape {activeStepPos} sur {totalStepsCount} : <strong className="text-slate-800">{activeStepMeta.label}</strong>
+            </span>
+          </div>
+          <span className="font-mono font-bold tabular-nums text-[#0E8C8A]">
+            {completedStepsCount}/{totalStepsCount} validées ({completionPct} %)
+          </span>
+        </div>
+        <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${totalStepsCount}, minmax(0, 1fr))` }}>
+          {visibleSteps.map((sMeta) => {
+            const done = isStepDone(sMeta.id);
+            const active = activeStep === sMeta.id;
+            return (
+              <button
+                key={sMeta.id}
+                type="button"
+                title={sMeta.label}
+                onClick={() => setStep(sMeta.id)}
+                className={`h-2 rounded-sm transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#0E8C8A]'
+                    : done
+                      ? 'bg-emerald-500'
+                      : 'bg-slate-200 hover:bg-slate-300'
+                }`}
+              />
+            );
+          })}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <aside className="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-3 lg:sticky lg:top-20 space-y-3">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-2 pb-2">
-              Votre parcours
+              Parcours Studio
             </p>
             <ol className="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
               {visibleSteps.map((sMeta, idx) => {
@@ -355,19 +457,20 @@ export function BrandJourneyPage({
                 const displayNum = idx + 1;
                 const active = activeStep === n;
                 const completed = isStepDone(n);
+                const summary = getStepSummary(n);
                 return (
                   <li key={sMeta.id} className="shrink-0 lg:shrink">
                     <button
                       type="button"
                       onClick={() => setStep(n)}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+                      className={`w-full flex items-start gap-2.5 px-3 py-2.5 rounded-xl text-left cursor-pointer transition-colors border ${
                         active
-                          ? 'bg-[#0E8C8A] text-white'
-                          : 'text-slate-700 hover:bg-[#E6F4F3]/60'
+                          ? 'bg-[#0E8C8A] text-white border-[#0E8C8A]'
+                          : 'text-slate-700 border-transparent hover:bg-[#E6F4F3]/60'
                       }`}
                     >
                       <span
-                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                        className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
                           active
                             ? 'bg-white text-[#073938]'
                             : completed
@@ -377,7 +480,18 @@ export function BrandJourneyPage({
                       >
                         {completed ? <Check className="w-3.5 h-3.5" /> : displayNum}
                       </span>
-                      <span className="whitespace-nowrap lg:whitespace-normal">{sMeta.label}</span>
+                      <span className="min-w-0">
+                        <span className="block text-xs sm:text-sm font-semibold whitespace-nowrap lg:whitespace-normal leading-tight">
+                          {sMeta.label}
+                        </span>
+                        <span
+                          className={`hidden lg:block text-[11px] truncate mt-0.5 ${
+                            active ? 'text-white/85' : 'text-slate-500'
+                          }`}
+                        >
+                          {summary}
+                        </span>
+                      </span>
                     </button>
                   </li>
                 );
@@ -467,7 +581,7 @@ export function BrandJourneyPage({
                               {dom.tld}
                             </p>
                             {dom.connectionType === 'connected' && (
-                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700">
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-sky-700">
                                 Existant · DNS vérifié
                               </span>
                             )}
@@ -484,7 +598,7 @@ export function BrandJourneyPage({
                         </div>
                         <div className="flex items-center gap-2.5 flex-wrap">
                           {dom.isPrimary ? (
-                            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">
+                            <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700">
                               Principal
                             </span>
                           ) : (
@@ -529,14 +643,14 @@ export function BrandJourneyPage({
                 </Card>
               )}
 
-              <div className="flex flex-wrap gap-2">
+              <div className="inline-flex flex-wrap gap-1.5 p-1 bg-slate-100 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setDomainMode('buy')}
-                  className={`min-h-[38px] px-4 rounded-full border text-xs font-semibold cursor-pointer ${
+                  className={`min-h-[36px] px-4 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                     domainMode === 'buy'
-                      ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
-                      : 'border-slate-300 bg-white text-slate-700'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Rechercher & acheter un nouveau domaine
@@ -544,13 +658,13 @@ export function BrandJourneyPage({
                 <button
                   type="button"
                   onClick={() => setDomainMode('connect')}
-                  className={`min-h-[38px] px-4 rounded-full border text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 ${
+                  className={`min-h-[36px] px-4 rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 transition-colors ${
                     domainMode === 'connect'
-                      ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
-                      : 'border-slate-300 bg-white text-slate-700'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <Link2 className="w-3.5 h-3.5" />
+                  <Link2 className="w-3.5 h-3.5 text-[#0E8C8A]" />
                   Connecter un domaine existant
                 </button>
               </div>
@@ -622,7 +736,7 @@ export function BrandJourneyPage({
                           </div>
                           <div className="flex items-center gap-3">
                             <span
-                              className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                              className={`text-xs font-bold px-2.5 py-0.5 rounded-md ${
                                 avail
                                   ? 'bg-emerald-50 text-emerald-700'
                                   : 'bg-red-50 text-red-700'
@@ -690,7 +804,7 @@ export function BrandJourneyPage({
                           setBrandInput(next);
                           updateProject((curr) => ({ ...curr, brandName: next }));
                         }}
-                        className="px-3.5 py-1.5 rounded-full border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:border-[#0E8C8A] cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:border-[#0E8C8A] cursor-pointer"
                       >
                         {slug}
                         {suffix}
@@ -740,7 +854,7 @@ export function BrandJourneyPage({
                         ompic: { ...curr.ompic, searched: !curr.ompic.searched },
                       }))
                     }
-                    className={`min-h-[40px] px-4 rounded-full border text-sm font-semibold cursor-pointer ${
+                    className={`min-h-[40px] px-4 rounded-xl border text-sm font-semibold cursor-pointer ${
                       project.ompic.searched
                         ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
                         : 'border-slate-300 bg-white text-slate-700'
@@ -762,7 +876,7 @@ export function BrandJourneyPage({
                         ompic: { ...curr.ompic, class25: !curr.ompic.class25 },
                       }))
                     }
-                    className={`min-h-[40px] px-4 rounded-full border text-sm font-semibold cursor-pointer ${
+                    className={`min-h-[40px] px-4 rounded-xl border text-sm font-semibold cursor-pointer ${
                       project.ompic.class25
                         ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
                         : 'border-slate-300 bg-white text-slate-700'
@@ -778,7 +892,7 @@ export function BrandJourneyPage({
                         ompic: { ...curr.ompic, class35: !curr.ompic.class35 },
                       }))
                     }
-                    className={`min-h-[40px] px-4 rounded-full border text-sm font-semibold cursor-pointer ${
+                    className={`min-h-[40px] px-4 rounded-xl border text-sm font-semibold cursor-pointer ${
                       project.ompic.class35
                         ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
                         : 'border-slate-300 bg-white text-slate-700'
@@ -808,7 +922,7 @@ export function BrandJourneyPage({
                           ompic: { ...curr.ompic, status: val },
                         }))
                       }
-                      className={`min-h-[40px] px-4 rounded-full border text-sm font-semibold cursor-pointer ${
+                      className={`min-h-[40px] px-4 rounded-xl border text-sm font-semibold cursor-pointer ${
                         project.ompic.status === val
                           ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
                           : 'border-slate-300 bg-white text-slate-700'
@@ -841,14 +955,14 @@ export function BrandJourneyPage({
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="inline-flex flex-wrap gap-1.5 p-1 bg-slate-100 rounded-xl">
                 <button
                   type="button"
                   onClick={() => updateProject((curr) => ({ ...curr, logoTab: 'up' }))}
-                  className={`min-h-[40px] px-4 rounded-full border text-sm font-semibold cursor-pointer ${
+                  className={`min-h-[38px] px-4 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
                     project.logoTab === 'up'
-                      ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
-                      : 'border-slate-300 bg-white text-slate-700'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   J’ai déjà un logo
@@ -856,10 +970,10 @@ export function BrandJourneyPage({
                 <button
                   type="button"
                   onClick={() => updateProject((curr) => ({ ...curr, logoTab: 'gen' }))}
-                  className={`min-h-[40px] px-4 rounded-full border text-sm font-semibold cursor-pointer ${
+                  className={`min-h-[38px] px-4 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
                     project.logoTab === 'gen'
-                      ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
-                      : 'border-slate-300 bg-white text-slate-700'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Je n’ai pas de logo : le créer avec l’IA
@@ -1019,7 +1133,7 @@ export function BrandJourneyPage({
                                   logoForm: { ...curr.logoForm, garment: g },
                                 }))
                               }
-                              className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ${
+                              className={`px-3.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
                                 project.logoForm.garment === g
                                   ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
                                   : 'border-slate-300 bg-white text-slate-700'
@@ -1055,7 +1169,7 @@ export function BrandJourneyPage({
                                 logoForm: { ...curr.logoForm, style: val },
                               }))
                             }
-                            className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ${
+                            className={`px-3.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
                               project.logoForm.style === val
                                 ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
                                 : 'border-slate-300 bg-white text-slate-700'
@@ -1089,7 +1203,7 @@ export function BrandJourneyPage({
                                 logoForm: { ...curr.logoForm, symbol: val },
                               }))
                             }
-                            className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ${
+                            className={`px-3.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
                               project.logoForm.symbol === val
                                 ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
                                 : 'border-slate-300 bg-white text-slate-700'
@@ -1269,7 +1383,7 @@ export function BrandJourneyPage({
                           Produits commandés sur aylal.com ({synced.filter((s) => s.source !== 'custom').length})
                         </h3>
                         <span
-                          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-md ${
                             isAylalClient
                               ? 'bg-[#073938] text-[#E8A33D]'
                               : 'bg-white border border-slate-200 text-slate-700'
@@ -1504,7 +1618,7 @@ export function BrandJourneyPage({
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="font-bold text-sm text-slate-900">{sp.productName}</span>
                                 <span
-                                  className={`font-mono font-bold px-2 py-0.5 rounded-full ${
+                                  className={`font-mono font-bold px-2 py-0.5 rounded-md ${
                                     sp.source === 'custom'
                                       ? 'bg-indigo-50 text-indigo-700'
                                       : 'bg-[#E6F4F3] text-[#073938]'
@@ -1545,7 +1659,7 @@ export function BrandJourneyPage({
                                 });
                                 refresh();
                               }}
-                              className={`px-3 py-1.5 rounded-full border font-semibold cursor-pointer ${
+                              className={`px-3 py-1.5 rounded-lg border font-semibold cursor-pointer ${
                                 sp.publishedToStore
                                   ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
                                   : 'border-slate-300 bg-white text-slate-500'
@@ -1755,17 +1869,29 @@ export function BrandJourneyPage({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {HOSTING_PLANS.map((plan) => {
+                {HOSTING_PLANS.map((plan, idx) => {
                   const chosen = project.hostingPlanId === plan.id;
+                  const isRecommended = idx === 1;
                   return (
                     <Card
                       key={plan.id}
                       className={`flex flex-col justify-between space-y-4 ${
-                        chosen ? 'border-[#0E8C8A] ring-2 ring-[#0E8C8A]/20' : ''
+                        chosen
+                          ? 'border-[#0E8C8A] ring-2 ring-[#0E8C8A]/20'
+                          : isRecommended
+                            ? 'border-slate-300'
+                            : ''
                       }`}
                     >
                       <div>
-                        <h3 className="text-lg font-bold text-slate-900">{plan.name}</h3>
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-lg font-bold text-slate-900">{plan.name}</h3>
+                          {isRecommended && (
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#E6F4F3] text-[#073938]">
+                              Recommandé
+                            </span>
+                          )}
+                        </div>
                         <p className="text-2xl font-extrabold tabular-nums text-[#0E8C8A] mt-2">
                           {formatMad(plan.priceMad)}{' '}
                           <span className="text-xs font-normal text-slate-500">/ mois</span>
@@ -1811,55 +1937,63 @@ export function BrandJourneyPage({
             if (!project.hostingPlanId) missing.push('hébergement');
             const isLaunched = Boolean(project.launch?.finished);
 
-            const summaryRows: Array<[string, string, boolean]> = [
-              ['Marque', project.brandName, true],
-              [
-                'Domaines',
-                project.domains.length
+            const summaryRows: Array<{ label: string; value: string; ready: boolean; targetStep: number }> = [
+              { label: 'Marque', value: project.brandName, ready: true, targetStep: 1 },
+              {
+                label: 'Domaines',
+                value: project.domains.length
                   ? `${project.domains[0].name}${project.domains[0].tld}`
                   : 'À choisir',
-                project.domains.length > 0,
-              ],
-              [
-                'OMPIC',
-                project.ompic.searched ? 'Recherche effectuée' : 'Recommandé',
-                project.ompic.searched,
-              ],
-              [
-                'Logo',
-                selectedLogo ? selectedLogo.label : 'À ajouter',
-                project.selectedLogoIndex >= 0,
-              ],
+                ready: project.domains.length > 0,
+                targetStep: 1,
+              },
+              {
+                label: 'OMPIC',
+                value: project.ompic.searched ? 'Recherche effectuée' : 'Recommandé',
+                ready: project.ompic.searched,
+                targetStep: 2,
+              },
+              {
+                label: 'Logo',
+                value: selectedLogo ? selectedLogo.label : 'À ajouter',
+                ready: project.selectedLogoIndex >= 0,
+                targetStep: 3,
+              },
               ...(hasAylalFabric
-                ? ([
-                    [
-                      'Produits & Sync aylal.com',
-                      `${(project.syncedProducts || []).filter((s) => s.publishedToStore).length} produit(s) synchronisé(s) en boutique`,
-                      (project.syncedProducts || []).length > 0 || project.selectedProductIds.length > 0,
-                    ],
-                    [
-                      'Simulations',
-                      `${project.sim.saved.length} enregistrée(s)`,
-                      project.sim.saved.length > 0,
-                    ],
-                  ] as Array<[string, string, boolean]>)
-                : ([
-                    [
-                      'Catalogue produits',
-                      'À connecter à aylal.com Fabric après lancement',
-                      true,
-                    ],
-                  ] as Array<[string, string, boolean]>)),
-              [
-                'Thème',
-                STUDIO_THEMES.find((t) => t.id === project.themeId)?.name || 'À choisir',
-                Boolean(project.themeId),
-              ],
-              [
-                'Hébergement',
-                HOSTING_PLANS.find((p) => p.id === project.hostingPlanId)?.name || 'À choisir',
-                Boolean(project.hostingPlanId),
-              ],
+                ? [
+                    {
+                      label: 'Produits & Sync aylal.com',
+                      value: `${(project.syncedProducts || []).filter((s) => s.publishedToStore).length} produit(s) synchronisé(s) en boutique`,
+                      ready: (project.syncedProducts || []).length > 0 || project.selectedProductIds.length > 0,
+                      targetStep: 4,
+                    },
+                    {
+                      label: 'Simulations',
+                      value: `${project.sim.saved.length} enregistrée(s)`,
+                      ready: project.sim.saved.length > 0,
+                      targetStep: 5,
+                    },
+                  ]
+                : [
+                    {
+                      label: 'Catalogue produits',
+                      value: 'À connecter à aylal.com Fabric après lancement',
+                      ready: true,
+                      targetStep: 1,
+                    },
+                  ]),
+              {
+                label: 'Thème',
+                value: STUDIO_THEMES.find((t) => t.id === project.themeId)?.name || 'À choisir',
+                ready: Boolean(project.themeId),
+                targetStep: 6,
+              },
+              {
+                label: 'Hébergement',
+                value: HOSTING_PLANS.find((p) => p.id === project.hostingPlanId)?.name || 'À choisir',
+                ready: Boolean(project.hostingPlanId),
+                targetStep: 7,
+              },
             ];
 
             return (
@@ -1877,24 +2011,31 @@ export function BrandJourneyPage({
                 </div>
 
                 <Card className="space-y-2">
-                  <h3 className="text-base font-bold text-slate-900 mb-2">Récapitulatif du projet</h3>
-                  {summaryRows.map(([label, val, ready]) => (
-                    <div
-                      key={String(label)}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <h3 className="text-base font-bold text-slate-900">Récapitulatif du projet</h3>
+                    <span className="text-xs text-slate-500">
+                      Cliquez sur une étape pour modifier
+                    </span>
+                  </div>
+                  {summaryRows.map((row) => (
+                    <button
+                      key={row.label}
+                      type="button"
+                      onClick={() => setStep(row.targetStep)}
+                      className="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-left hover:border-[#0E8C8A]/60 transition-colors cursor-pointer"
                     >
                       <div>
-                        <span className="font-bold text-slate-900">{label}</span>
-                        <p className="text-xs text-slate-500">{val}</p>
+                        <span className="font-bold text-slate-900">{row.label}</span>
+                        <p className="text-xs text-slate-500">{row.value}</p>
                       </div>
                       <span
-                        className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                          ready ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
+                        className={`text-xs font-bold px-2.5 py-0.5 rounded-md shrink-0 ${
+                          row.ready ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
                         }`}
                       >
-                        {ready ? 'Prêt' : 'À faire'}
+                        {row.ready ? 'Prêt' : 'Compléter →'}
                       </span>
-                    </div>
+                    </button>
                   ))}
                 </Card>
 
@@ -2030,21 +2171,33 @@ export function BrandJourneyPage({
             );
           })()}
 
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
             {activeStepPos > 1 ? (
               <Button
                 variant="secondary"
                 onClick={() => setStep(visibleStepIds[activeStepPos - 2])}
               >
+                <ArrowLeft className="w-4 h-4" />
                 Précédent
               </Button>
             ) : (
               <span />
             )}
-            {activeStepPos < totalStepsCount && (
+            <span className="text-xs font-semibold text-slate-500 hidden sm:inline">
+              Étape {activeStepPos} / {totalStepsCount} · {activeStepMeta.label}
+            </span>
+            {activeStepPos < totalStepsCount ? (
               <Button onClick={() => setStep(visibleStepIds[activeStepPos])}>
                 Continuer
+                <ArrowRight className="w-4 h-4" />
               </Button>
+            ) : project.launch?.finished ? (
+              <Button onClick={() => navigateTo('/store')}>
+                Ouvrir Ma boutique
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            ) : (
+              <span />
             )}
           </div>
         </div>

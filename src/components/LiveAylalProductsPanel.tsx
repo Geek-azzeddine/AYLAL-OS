@@ -60,7 +60,7 @@ export function LiveAylalProductsPanel({
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <ShoppingBag className="w-4 h-4 text-[#0E8C8A]" />
-              Produits réels aylal.com (REST API WooCommerce)
+              Discover AYLAL Catalog
             </h2>
             {data?.live && (
               <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">

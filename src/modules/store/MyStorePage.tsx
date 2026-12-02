@@ -157,7 +157,7 @@ export function MyStorePage() {
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => setLiveCatalogOpen((v) => !v)}>
             <ShoppingBag className="w-4 h-4 text-[#0E8C8A]" />
-            {liveCatalogOpen ? 'Masquer catalogue aylal.com' : 'Produits réels aylal.com'}
+            {liveCatalogOpen ? 'Hide AYLAL Catalog' : 'Discover AYLAL Catalog'}
           </Button>
           <Button variant="secondary" onClick={() => void handleSyncAylal()}>
             <RefreshCw className="w-4 h-4 text-[#0E8C8A]" />

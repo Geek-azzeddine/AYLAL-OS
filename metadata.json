@@ -1,0 +1,8 @@
+{
+  "name": "AYLAL Studio",
+  "description": "AYLAL Studio de marque & espace client : parcours de marque en 8 étapes, simulateur produit, shooting & vidéo IA, social media, Ads manager et suivi de production AYLAL.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

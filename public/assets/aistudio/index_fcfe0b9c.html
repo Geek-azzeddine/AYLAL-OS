@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AYLAL Studio de marque</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Plan : encre profonde + bleu majorelle, papier froid. Un seul geste fort : le parcours en 8 étapes avec projet vivant. */
+  --ink:#14172B; --paper:#F3F4F9; --card:#FFFFFF; --line:#D9DCE8; --muted:#575D78;
+  --blue:#2F4BC0; --blue-deep:#2338A0; --blue-soft:#E6EAFA; --saffron:#E8A33D;
+  --ok:#17663F; --ok-soft:#E3F3EA; --warn:#8A5300; --warn-soft:#FDF1DC; --err:#B3261E; --err-soft:#FBE7E5;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Instrument Sans','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input,select,label{font-family:inherit;font-size:inherit}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+p{margin:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+
+/* barre haute */
+.top{background:var(--ink);color:#fff}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:18px}
+.brand b{font-weight:500;color:#AEB7E8}
+.mark{width:26px;height:26px;display:block}
+.lang{min-height:40px;border-radius:999px;border:1px solid #3A3F62;background:transparent;color:#C9CEEA;padding:0 10px;font-weight:600;cursor:pointer}
+.lang option{color:#14172B;background:#fff}
+html[lang=ar] body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+[dir=rtl] .pg-head,[dir=rtl] .card{text-align:right}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vtab{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #3A3F62;background:transparent;color:#C9CEEA;font-weight:600;cursor:pointer}
+.vtab[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff}
+.wallet{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #4A5080;background:#23284A;color:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.wallet strong{font-variant-numeric:tabular-nums;color:var(--saffron)}
+
+/* coque */
+.shell{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:16px;align-items:start}
+.shell>*{min-width:0}
+@media(min-width:980px){.shell{grid-template-columns:270px minmax(0,1fr);padding:24px 16px 48px}}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px}
+.steps .cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:6px 8px 8px}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto}
+@media(min-width:980px){.steps ol{flex-direction:column;overflow:visible}.steps{position:sticky;top:16px}.stp{width:100%}}
+.stp{flex:0 0 auto;display:flex;align-items:center;gap:10px;width:auto;min-height:48px;padding:6px 10px;border-radius:12px;border:1px solid transparent;background:transparent;text-align:left;cursor:pointer;color:var(--ink)}
+.stp .n{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:13px;background:#EEF0F6;color:var(--muted)}
+.stp .l{font-weight:600;font-size:14px;white-space:nowrap}
+@media(min-width:980px){.stp .l{white-space:normal}}
+.stp[aria-current="step"]{background:var(--blue);color:#fff}
+.stp[aria-current="step"] .n{background:#fff;color:var(--blue-deep)}
+.stp.done .n{background:var(--ok);color:#fff}
+.stp:not([aria-current="step"]):hover{background:var(--blue-soft)}
+
+/* contenu */
+.pg-head{margin-bottom:14px}
+.pg-head .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.pg-head h1{font-size:clamp(24px,5vw,36px);font-weight:800;letter-spacing:-.01em;line-height:1.08}
+.pg-head p{color:var(--muted);margin-top:8px;max-width:64ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.card h2{font-size:18px;font-weight:700;margin-bottom:10px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.fl{display:block;font-weight:600;font-size:13px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.inl{display:flex;gap:8px;flex-wrap:wrap}
+.inp{flex:1;min-width:180px;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;color:var(--ink)}
+.hint{font-size:13px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid transparent;font-weight:600;cursor:pointer;background:var(--blue);color:#fff;text-decoration:none}
+.btn:hover{background:var(--blue-deep)}
+.btn.light{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.light:hover{background:var(--blue-soft)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.sm{min-height:40px;padding:0 14px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-deep);font-weight:600}
+.chip[disabled]{opacity:.55;cursor:not-allowed}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#EEF0F6;color:var(--ink)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.no{background:var(--err-soft);color:var(--err)}
+.pill.w{background:var(--warn-soft);color:var(--warn)}
+.note{padding:10px 12px;border-radius:12px;font-size:13.5px;background:var(--blue-soft);color:var(--blue-deep)}
+.note.w{background:var(--warn-soft);color:var(--warn)}
+.note.ok{background:var(--ok-soft);color:var(--ok)}
+.note.e{background:var(--err-soft);color:var(--err)}
+.list{display:grid;gap:8px}
+.rowi{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;flex-wrap:wrap}
+.rowi .g{flex:1;min-width:140px}
+.rowi .g b{display:block}
+.rowi .g span{font-size:13px;color:var(--muted)}
+.price{font-variant-numeric:tabular-nums;font-weight:700}
+.sw{width:40px;height:40px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--blue)}
+.sws{display:flex;gap:8px;flex-wrap:wrap}
+.logo{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.logo.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.logo img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#F4F5F9;border-radius:10px}
+.logo .btn{margin-top:8px;width:100%}
+.pcard{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.pcard.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.pcard .ic{background:#F4F5F9;border-radius:12px;padding:8px}
+.pcard .ic svg{display:block;width:100%;height:110px}
+.pcard b{font-size:14.5px}
+.pcard .m{font-size:12.5px;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.pg-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+details summary{cursor:pointer;font-weight:600;color:var(--blue-deep);min-height:36px;display:flex;align-items:center}
+.promptbox{margin-top:8px;padding:12px;background:#F7F8FC;border:1px solid var(--line);border-radius:12px;font-size:13px;color:var(--muted);line-height:1.5}
+
+/* simulateur */
+.sim{display:grid;gap:12px}
+@media(min-width:1100px){.sim{grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);align-items:start}}
+.stage{background:radial-gradient(120% 90% at 50% 20%,#F8F9FD 0%,#E3E7F3 60%,#D3D8EA 100%);border-radius:18px;border:1px solid var(--line);display:grid;place-items:center;padding:8px 0;position:relative}
+.stage svg{display:block;width:100%;max-width:440px;height:auto;max-height:68vh}
+.stage .nosim{padding:40px 20px;text-align:center;color:var(--muted)}
+#logoImg{cursor:grab;touch-action:none}
+.ctl{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:10px}
+.row label{font-size:13px;font-weight:600;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.drop{display:block;border:2px dashed #A9B2DC;background:#F7F8FE;border-radius:16px;padding:16px 12px;text-align:center;cursor:pointer;position:relative}
+.drop.over{background:var(--blue-soft);border-color:var(--blue)}
+.drop strong{display:block;font-family:var(--display);font-size:16px}
+.drop span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+
+/* mannequins */
+.mcard{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.mcard.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.mcard .im{background:radial-gradient(100% 80% at 50% 20%,#F8F9FD,#D9DDEC);border-radius:12px}
+.mcard svg{display:block;width:100%;height:230px}
+
+/* boutique (aperçu thème) */
+.sf{border-radius:14px;overflow:hidden;border:1px solid rgba(0,0,0,.12);background:var(--bg);color:var(--sink);font-family:var(--sfont)}
+.sf .sfh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(128,128,128,.25);background:var(--bg)}
+.sf .sfh img{width:30px;height:30px;object-fit:contain;border-radius:6px;background:rgba(255,255,255,.7)}
+.sf .sfh .sfn{font-weight:800;flex:1;letter-spacing:.02em}
+.sf .sfh nav{display:flex;gap:12px;font-size:12px;opacity:.8}
+.sf .sfhero{padding:22px 16px;background:var(--sacc);color:var(--sbtn)}
+.sf .sfhero h3{font-size:22px;font-weight:800}
+.sf .sfhero p{font-size:12.5px;opacity:.9;margin:6px 0 12px}
+.sf .sfb{display:inline-block;padding:8px 14px;border-radius:var(--sr);background:var(--sbtn);color:var(--sacc);font-size:12px;font-weight:700}
+.sf .sfg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;background:var(--bg)}
+.sf .sfc{background:var(--scard);border-radius:var(--sr);padding:6px;font-size:11px;text-align:center}
+.sf .sfc svg{display:block;width:100%;height:54px}
+.sf.big .sfhero{padding:34px 20px}.sf.big .sfhero h3{font-size:30px}.sf.big .sfc svg{height:90px}.sf.big .sfc{font-size:13px}
+
+/* lancement */
+.task{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.task .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:0 0 22px;display:grid;place-items:center;font-size:12px;color:#fff}
+.task.run .dot{border-color:var(--blue);border-top-color:transparent;animation:spin .8s linear infinite}
+.task.ok .dot{background:var(--ok);border-color:var(--ok)}
+.task.ok{background:var(--ok-soft)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:10px;border-radius:5px;background:#E6E8F2;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+
+dialog{border:none;border-radius:18px;padding:0;max-width:min(560px,calc(100vw - 24px));width:100%;box-shadow:0 20px 60px rgba(20,23,43,.35);color:var(--ink);max-height:90vh}
+dialog::backdrop{background:rgba(20,23,43,.55)}
+.dlgIn{padding:20px}
+.dlgIn h2{font-size:22px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.demo{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:600px){
+  .chip,.btn.sm,.vtab,.wallet{min-height:44px}
+  .row{grid-template-columns:1fr;gap:4px}
+  .sf:not(.big) .sfh nav{display:none}
+  .pg-foot .btn{flex:1}
+  .top .wrap{justify-content:center}
+  .hs{display:none}
+  .vtab{padding:0 12px}
+  .nav{justify-content:center}
+  .card{padding:14px}
+  .inl .btn{flex:1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#2F4BC0"/><path d="M13 4l2.3 6.7L22 13l-6.7 2.3L13 22l-2.3-6.7L4 13l6.7-2.3z" fill="#fff"/></svg>
+      <span>AYLAL <b>Studio de marque</b></span>
+    </div>
+    <div class="nav">
+      <button class="vtab" id="vPath" type="button" aria-pressed="true">Parcours</button>
+      <button class="vtab" id="vMan" type="button" aria-pressed="false">Nos mannequins</button>
+      <select id="langSel" class="lang" aria-label="Langue"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
+      <button class="wallet" id="walletBtn" type="button"><span class="hs">Portefeuille</span> <strong id="walletAmt">0 MAD</strong></button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap shell">
+  <nav class="steps" id="stepsBox" aria-label="Étapes du parcours">
+    <div class="cap">Votre parcours</div>
+    <ol id="steps"></ol>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<dialog id="dlg"><div class="dlgIn" id="dlgBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+  function sh(e,h){if(!e)return;if(h)e.setAttribute('hidden','true');else e.removeAttribute('hidden')}
+  function toast(t){var x=$('#toast');x.textContent=t;x.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove('show')},2800)}
+  function slug(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'')}
+  function hash(s){var x=7;for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))>>>0;return x}
+  function shade(hex,amt){
+    var n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255,t=amt<0?0:255,p=Math.abs(amt);
+    r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);
+    return '#'+[r,g,b].map(function(v){return v.toString(16).padStart(2,'0')}).join('');
+  }
+  function mad(n){return n.toLocaleString('fr-FR')+' MAD'}
+
+  /* ---------- données ---------- */
+  var TEE='M150 56 Q200 96 250 56 L322 80 L388 160 L338 196 L314 168 L314 420 Q200 438 86 420 L86 168 L62 196 L12 160 L78 80 Z';
+  var LONG='M150 56 Q200 96 250 56 L322 80 L372 300 L334 306 L314 190 L314 420 Q200 438 86 420 L86 190 L66 306 L28 300 L78 80 Z';
+  var TLDS=[['.com',120],['.ma',250],['.co.ma',250],['.net',140],['.shop',180]];
+  var RESERVED={zara:1,nike:1,adidas:1,atlas:1,puma:1,hm:1,defacto:1,lcwaikiki:1};
+  var COLORS=[['Blanc','#F3F1EC'],['Noir','#1B1B1F'],['Marine','#1F2A4D'],['Bleu roi','#2F4BC0'],['Vert bouteille','#1F5A45'],['Rouge brique','#A8392B'],['Sable','#CDB78F'],['Gris chiné','#9AA0A8']];
+  var LCOLORS=[['Marine','#1F2A4D'],['Bleu roi','#2F4BC0'],['Safran','#E8A33D'],['Noir','#1B1B1F'],['Blanc cassé','#F3F1EC'],['Vert','#1F5A45'],['Brique','#A8392B'],['Sable','#CDB78F']];
+  var ZONES={centre:{label:'Centre poitrine',x:[130,270],y:[118,300],cx:200,cy:195,size:96},coeur:{label:'Cœur',x:[228,290],y:[106,170],cx:258,cy:136,size:44}};
+  var PRODUCTS=[
+    {id:1,name:'T-shirt maille fine',shape:'tee',g:'unisexe',style:'casual streetwear',mode:'marking',moq:200},
+    {id:2,name:'T-shirt oversize',shape:'tee',g:'unisexe',style:'streetwear',mode:'marking',moq:200},
+    {id:3,name:'T-shirt enfant',shape:'tee',g:'enfant',style:'casual',mode:'marking',moq:200},
+    {id:4,name:'Polo piqué',shape:'polo',g:'homme',style:'premium casual',mode:'marking',moq:200},
+    {id:5,name:'Polo coupe ajustée',shape:'polo',g:'femme',style:'premium',mode:'marking',moq:200},
+    {id:6,name:'Hoodie molleton',shape:'hoodie',g:'unisexe',style:'streetwear',mode:'marking',moq:200},
+    {id:7,name:'Sweat col rond',shape:'sweat',g:'unisexe',style:'casual',mode:'marking',moq:200},
+    {id:8,name:'Jogging molleton',shape:'pants',g:'unisexe',style:'streetwear sport',mode:'marking',moq:200},
+    {id:9,name:'Maillot sublimation',shape:'tee',g:'homme',style:'sport',mode:'sublimation',moq:10},
+    {id:10,name:'Maillot femme sublimation',shape:'tee',g:'femme',style:'sport',mode:'sublimation',moq:10},
+    {id:11,name:'Short sublimation',shape:'short',g:'homme',style:'sport',mode:'sublimation',moq:10},
+    {id:12,name:'Veste coupe-vent',shape:'jacket',g:'unisexe',style:'streetwear',mode:'marking',moq:0}
+  ];
+  var MANNEQUINS=[
+    {id:1,name:'Mannequin 01',g:'h',skin:'#C58F6B',m:'Athlétique'},
+    {id:2,name:'Mannequin 02',g:'h',skin:'#8F5E3F',m:'Standard'},
+    {id:3,name:'Mannequin 03',g:'f',skin:'#E3B793',m:'Élancée'},
+    {id:4,name:'Mannequin 04',g:'f',skin:'#A9714F',m:'Standard'},
+    {id:5,name:'Mannequin 05',g:'h',skin:'#E3B793',m:'Carrure large'},
+    {id:6,name:'Mannequin 06',g:'f',skin:'#7A4B33',m:'Courbes'}
+  ];
+  var THEMES=[
+    {id:'medina',name:'Médina',tag:'Artisanal et chaleureux',price:990,bg:'#F6EFE3',ink:'#2B2118',ac:'#8A3B1F',btn:'#F6EFE3',card:'#FFFFFF',font:'Georgia,serif',r:'4px'},
+    {id:'atlas',name:'Atlas Street',tag:'Streetwear, fond sombre',price:1290,bg:'#14151B',ink:'#F3F1EC',ac:'#E8A33D',btn:'#14151B',card:'#23252F',font:"'Bricolage Grotesque',sans-serif",r:'0px'},
+    {id:'zellige',name:'Zellige',tag:'Géométrique, bleu et blanc',price:990,bg:'#FFFFFF',ink:'#14172B',ac:'#2F4BC0',btn:'#FFFFFF',card:'#EEF1FC',font:"'Instrument Sans',sans-serif",r:'12px'},
+    {id:'souk',name:'Souk Minimal',tag:'Épuré, photos en vedette',price:690,bg:'#FAFAF7',ink:'#1B1B1F',ac:'#1B1B1F',btn:'#FAFAF7',card:'#F0F0EA',font:"'Instrument Sans',sans-serif",r:'2px'}
+  ];
+  var PLANS=[
+    {id:'start',name:'Démarrage',price:79,d:['1 boutique WooCommerce','Jusqu\'à 100 produits','Certificat SSL et sauvegardes']},
+    {id:'shop',name:'Boutique',price:149,d:['Jusqu\'à 1 000 produits','Sauvegardes quotidiennes','Adresses e-mail professionnelles']},
+    {id:'pro',name:'Pro',price:299,d:['Produits illimités','Performances renforcées','Assistance prioritaire']}
+  ];
+  var STEPS=['Nom et domaine','Enregistrer la marque','Logo et déclinaisons','Choisir les produits','Visualiser','Choisir le thème','Hébergement','Lancer la boutique'];
+
+  /* ---------- état ---------- */
+  var S={view:'path',step:1,pend:[],wallet:0,brand:'Atelier Nour',domains:[],ompic:{search:false,classes:{25:true,35:false},status:'none'},
+    lo:{style:'monogramme',symbol:'lettre',garment:'Streetwear',mood:'Urbain',c1:'#1F2A4D',c2:'#E8A33D',extra:''},
+    logos:[],gen:0,logoSel:-1,busy:false,logoTab:'up',base:null,upMsg:'',upErr:false,
+    q:'',sel:[],
+    sim:{pid:null,color:COLORS[0],zone:'centre',logoSrc:null,logoW:200,logoH:200,x:200,y:195,size:96,rot:0,design:null,scale:1,tab:'flat',saved:[],msg:null,man:1},
+    theme:null,adapt:true,plan:null,launch:null};
+
+  /* ---------- icônes produits ---------- */
+  function icon(shape,color){
+    var c=color||'#C9CEE4',st='stroke="rgba(0,0,0,.18)" stroke-width="3"';
+    var d=({
+      tee:'<svg viewBox="0 40 400 410"><path d="'+TEE+'" fill="'+c+'" '+st+'/></svg>',
+      polo:'<svg viewBox="0 40 400 410"><path d="'+TEE+'" fill="'+c+'" '+st+'/><path d="M146 54L190 38L204 100L172 114Z M254 54L210 38L196 100L228 114Z" fill="'+shade(c,.2)+'" '+st+'/><rect x="192" y="100" width="16" height="64" fill="'+shade(c,-.1)+'"/></svg>',
+      sweat:'<svg viewBox="0 40 400 410"><path d="'+LONG+'" fill="'+c+'" '+st+'/></svg>',
+      hoodie:'<svg viewBox="0 10 400 440"><path d="M138 58Q200 -22 262 58Q200 110 138 58Z" fill="'+shade(c,-.15)+'" '+st+'/><path d="'+LONG+'" fill="'+c+'" '+st+'/><path d="M128 336L272 336L290 402L110 402Z" fill="none" '+st+'/></svg>',
+      pants:'<svg viewBox="0 30 400 420"><path d="M120 40L280 40L300 440L216 440L200 150L184 440L100 440Z" fill="'+c+'" '+st+'/><rect x="120" y="40" width="160" height="22" fill="'+shade(c,-.12)+'"/></svg>',
+      short:'<svg viewBox="0 40 400 300"><path d="M110 80L290 80L310 300L210 300L200 180L190 300L90 300Z" fill="'+c+'" '+st+'/><rect x="110" y="80" width="180" height="18" fill="'+shade(c,-.12)+'"/></svg>',
+      jacket:'<svg viewBox="0 40 400 410"><path d="'+LONG+'" fill="'+c+'" '+st+'/><path d="M200 96L200 420" stroke="rgba(0,0,0,.3)" stroke-width="4"/></svg>'
+    })[shape];
+    return d;
+  }
+  function manSVG(skin,g){
+    var hair=g==='f'?'<path d="M166 -20Q160 -72 200 -72Q240 -72 234 -20L240 50Q226 34 226 -10Q200 -52 174 -10Q174 34 160 50Z" fill="#1B1B1F"/>':'<path d="M168 -28Q165 -70 200 -70Q235 -70 232 -28Q220 -50 200 -50Q180 -50 168 -28Z" fill="#1B1B1F"/>';
+    return '<svg viewBox="0 -90 400 640" role="img" aria-label="Silhouette illustrative de mannequin"><ellipse cx="200" cy="540" rx="130" ry="10" fill="#14172B" opacity=".12"/>'+
+    '<path d="M100 420L300 420L296 548L212 548L200 470L188 548L104 548Z" fill="#2B2F3E"/>'+
+    '<polygon points="14,164 58,192 56,340 22,338" fill="'+skin+'"/><polygon points="386,164 342,192 344,340 378,338" fill="'+skin+'"/>'+
+    '<ellipse cx="40" cy="352" rx="17" ry="21" fill="'+skin+'"/><ellipse cx="360" cy="352" rx="17" ry="21" fill="'+skin+'"/>'+
+    '<rect x="182" y="12" width="36" height="66" rx="12" fill="'+skin+'"/><ellipse cx="200" cy="-22" rx="31" ry="40" fill="'+skin+'"/>'+hair+
+    '<path d="'+TEE+'" fill="#E4E7F2" stroke="rgba(0,0,0,.12)" stroke-width="3"/></svg>';
+  }
+
+  /* ---------- générateur de logos (démonstration) ---------- */
+  var STAR='90,50 70.33,58.42 78.28,78.28 58.42,70.33 50,90 41.58,70.33 21.72,78.28 29.67,58.42 10,50 29.67,41.58 21.72,21.72 41.58,29.67 50,10 58.42,29.67 78.28,21.72 70.33,41.58';
+  function symbol(t,c,ini){
+    if(t==='soleil'){var r='';for(var i=0;i<8;i++){var a=i*Math.PI/4;r+='<line x1="'+(120+30*Math.cos(a)).toFixed(1)+'" y1="'+(92+30*Math.sin(a)).toFixed(1)+'" x2="'+(120+44*Math.cos(a)).toFixed(1)+'" y2="'+(92+44*Math.sin(a)).toFixed(1)+'" stroke="'+c+'" stroke-width="6" stroke-linecap="round"/>'}return '<circle cx="120" cy="92" r="20" fill="'+c+'"/>'+r}
+    if(t==='montagne')return '<polygon points="68,128 108,60 132,100 148,76 172,128" fill="'+c+'"/>';
+    if(t==='arche')return '<path d="M82 130V96A38 38 0 0 1 158 96V130" fill="none" stroke="'+c+'" stroke-width="8"/><path d="M100 130V98A20 20 0 0 1 140 98V130" fill="none" stroke="'+c+'" stroke-width="6"/>';
+    if(t==='etoile')return '<g transform="translate(76 48) scale(.88)"><polygon points="'+STAR+'" fill="'+c+'"/></g>';
+    if(t==='couronne')return '<polygon points="76,126 84,70 104,98 120,64 136,98 156,70 164,126" fill="'+c+'"/>';
+    return '<text x="120" y="122" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="78" fill="'+c+'">'+esc(ini)+'</text>';
+  }
+  function makeLogo(o,seed){
+    var name=(o.name||'MARQUE').toUpperCase(),ini=name.charAt(0),len=name.length;
+    var fs=clamp(26-Math.max(0,len-6)*2,12,26),tl=Math.min(len*fs*.78,176);
+    var c1=o.c1,c2=o.c2,odd=seed%2===1,svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">';
+    function nm(y,col){return '<text x="120" y="'+y+'" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="'+fs+'" fill="'+col+'" textLength="'+tl+'" lengthAdjust="spacingAndGlyphs">'+esc(name)+'</text>'}
+    if(o.style==='emblème'){
+      var a=odd?c2:c1,b=odd?c1:c2;
+      svg+='<path d="M40 28H200V130Q200 188 120 214Q40 188 40 130Z" fill="'+a+'"/>'+symbol(o.symbol,b,ini)+'<rect x="40" y="150" width="160" height="34" fill="'+b+'"/><text x="120" y="174" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="'+Math.min(fs,20)+'" fill="'+a+'" textLength="'+Math.min(tl,140)+'" lengthAdjust="spacingAndGlyphs">'+esc(name)+'</text>';
+    }else if(o.style==='typographique'){
+      svg+='<text x="120" y="130" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="'+clamp(52-Math.max(0,len-5)*4,20,52)+'" fill="'+c1+'" textLength="'+Math.min(len*32,200)+'" lengthAdjust="spacingAndGlyphs">'+esc(name)+'</text><rect x="40" y="'+(odd?150:146)+'" width="'+(odd?160:90)+'" height="8" fill="'+c2+'"/>';
+    }else if(o.style==='géométrique'){
+      svg+='<g transform="translate(20 8) scale(2)"><polygon points="'+STAR+'" fill="'+c1+'"/><circle cx="50" cy="50" r="'+(odd?20:14)+'" fill="'+c2+'"/></g>'+nm(222,c1).replace('y="222"','y="224"');
+    }else if(o.style==='minimaliste'){
+      svg+=symbol(o.symbol,c1,ini)+'<rect x="60" y="156" width="120" height="3" fill="'+c2+'"/>'+nm(190,c1);
+    }else{
+      svg+='<circle cx="120" cy="120" r="'+(odd?104:108)+'" fill="'+(odd?c2:'none')+'" stroke="'+c1+'" stroke-width="'+(odd?4:8)+'"/><g transform="translate(0 -4)">'+symbol(o.symbol,odd?c1:c1,ini)+'</g>'+nm(176,c1);
+    }
+    svg+='</svg>';
+    return {svg:svg,src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),c1:c1,c2:c2};
+  }
+  function promptText(o){
+    var cn=function(h){var f=LCOLORS.filter(function(c){return c[1]===h})[0];return f?f[0].toLowerCase():h};
+    var sy={lettre:'the brand initial',soleil:'a sun',montagne:'a mountain',arche:'a Moroccan arch',etoile:'an eight-point zellige star',couronne:'a crown'}[o.symbol];
+    var st={monogramme:'monogram badge',emblème:'crest emblem',minimaliste:'minimalist',typographique:'wordmark-only typographic',géométrique:'geometric zellige-inspired'}[o.style];
+    return 'Professional clothing brand logo for "'+S.brand+'", '+o.garment.toLowerCase()+' apparel label, '+st+' style, featuring '+sy+', '+o.mood.toLowerCase()+' mood, using only '+cn(o.c1)+' and '+cn(o.c2)+', flat vector look, centered, transparent background, bold shapes readable at small size for woven labels and embroidery, no mockup, no gradients'+(o.extra?', '+o.extra:'')+'.';
+  }
+
+  /* ---------- navigation ---------- */
+  function done(n){
+    if(n===1)return S.domains.length>0;
+    if(n===2)return S.ompic.search;
+    if(n===3)return S.logoSel>=0;
+    if(n===4)return S.sel.length>0;
+    if(n===5)return S.sim.saved.length>0;
+    if(n===6)return !!S.theme;
+    if(n===7)return !!S.plan;
+    if(n===8)return !!(S.launch&&S.launch.finished);
+    return false;
+  }
+  function renderSteps(){
+    var ol=$('#steps');ol.innerHTML='';
+    STEPS.forEach(function(l,i){
+      var n=i+1,li=document.createElement('li'),b=document.createElement('button');
+      b.type='button';b.className='stp'+(done(n)?' done':'');
+      if(S.view==='path'&&S.step===n)b.setAttribute('aria-current','step');
+      b.innerHTML='<span class="n">'+(done(n)?'✓':n)+'</span><span class="l">'+l+'</span>';
+      b.addEventListener('click',function(){go(n)});
+      li.appendChild(b);ol.appendChild(li);
+    });
+    $('#stepsBox').hidden=S.view!=='path';
+    var cur=ol.querySelector('[aria-current="step"]');
+    if(cur&&window.innerWidth<980){var li=cur.parentNode;ol.scrollLeft=Math.max(0,li.offsetLeft-12)}
+  }
+  function go(n){S.view='path';S.step=n;render();window.scrollTo(0,0)}
+  function render(){
+    $('#vPath').setAttribute('aria-pressed',String(S.view==='path'));
+    $('#vMan').setAttribute('aria-pressed',String(S.view==='man'));
+    $('#walletAmt').textContent=mad(S.wallet);
+    renderSteps();
+    var m=$('#main');
+    if(S.view==='man')renderMan(m);
+    else [null,r1,r2,r3,r4,r5,r6,r7,r8][S.step](m);
+  }
+  function head(n,t,p){return '<div class="pg-head"><div class="eyebrow">Étape '+n+' sur 8</div><h1>'+t+'</h1><p>'+p+'</p></div>'}
+  function foot(n){
+    return '<div class="pg-foot">'+(n>1?'<button class="btn light" type="button" data-go="'+(n-1)+'">Précédent</button>':'<span></span>')+(n<8?'<button class="btn" type="button" data-go="'+(n+1)+'">Continuer</button>':'')+'</div>';
+  }
+  function bindFoot(m){m.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){go(+b.getAttribute('data-go'))})})}
+
+  /* ---------- étape 1 : nom et domaine ---------- */
+  function domIdx(n,t){for(var i=0;i<S.domains.length;i++)if(S.domains[i].name===n&&S.domains[i].tld===t)return i;return -1}
+  function hasDom(n,t){return domIdx(n,t)>=0}
+  function avail(name,tld){if(name==='ateliernour')return tld!=='.net';return !(RESERVED[name]||hash(name+tld)%(tld==='.com'?3:5)===0)}
+  function r1(m){
+    m.innerHTML=head(1,'Nommer sa marque et réserver ses domaines','Vérifiez la disponibilité de votre nom et réservez un ou plusieurs domaines. La réservation se fait ici, sans quitter le site.')+
+    '<div class="card"><label class="fl" for="bn">Nom de votre marque</label><div class="inl"><input id="bn" class="inp" maxlength="30" value="'+esc(S.brand)+'"><button class="btn" id="chk" type="button">Vérifier</button></div><p class="hint" style="margin-top:8px">Dans l\'adresse du site : lettres et chiffres, sans accents ni espaces.</p></div><div id="dres"></div>'+foot(1);
+    bindFoot(m);
+    function show(){
+      var nm=slug(S.brand),box=$('#dres');
+      if(!nm){box.innerHTML='<div class="note e">Saisissez un nom de marque pour vérifier les domaines.</div>';return}
+      var h='';
+      if(S.domains.length){
+        var tot=S.domains.reduce(function(a,d){return a+d.price},0);
+        h+='<div class="card"><h2>Vos domaines ('+S.domains.length+')</h2><div class="list">'+S.domains.map(function(d,i){
+          return '<div class="rowi"><div class="g"><b>'+esc(d.name+d.tld)+'</b><span>'+(i===0?'Domaine principal : affiche votre boutique':'Redirige vers '+esc(S.domains[0].name+S.domains[0].tld))+'</span></div>'+(i===0?'<span class="pill ok">Principal</span>':'<button class="btn light sm" type="button" data-main="'+i+'">Définir comme principal</button>')+'<span class="price">'+mad(d.price)+' / an</span><button class="btn light sm" type="button" data-rm="'+i+'" aria-label="Retirer '+esc(d.name+d.tld)+'">Retirer</button></div>';
+        }).join('')+'</div><p class="hint" style="margin-top:8px">Total : <b>'+mad(tot)+'</b> par an. Vous pouvez en choisir plusieurs : le premier est le principal, les autres redirigent vers lui.</p></div>';
+      }
+      h+='<div class="card"><h2>Domaines pour « '+esc(nm)+' »</h2><div class="list">';
+      TLDS.forEach(function(t){
+        var ok=avail(nm,t[0]),sel=hasDom(nm,t[0]);
+        h+='<div class="rowi"><div class="g"><b>'+esc(nm)+t[0]+'</b><span>'+(t[0].indexOf('.ma')>=0?'Un contact administratif marocain est requis':'Disponible partout')+'</span></div>'+
+        '<span class="pill '+(ok?'ok':'no')+'">'+(ok?'Disponible':'Déjà pris')+'</span><span class="price">'+mad(t[1])+' / an</span>'+
+        '<button class="btn sm'+(sel?'':' light')+'" type="button" data-t="'+t[0]+'" data-p="'+t[1]+'"'+(ok?'':' disabled')+'>'+(sel?'Choisi ✓':'Choisir')+'</button></div>';
+      });
+      h+='</div><p class="demo">Démonstration : en production, la disponibilité est vérifiée en temps réel auprès du registrar. Prix indicatifs.</p></div>';
+      h+='<div class="card"><h2>Variantes possibles</h2><div class="chips">'+['studio','wear','maroc','officiel'].map(function(s){return '<button class="chip" type="button" data-v="'+s+'">'+esc(nm+s)+'</button>'}).join('')+'</div></div>';
+      box.innerHTML=h;
+      box.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('click',function(){
+        var t=b.getAttribute('data-t'),p=+b.getAttribute('data-p'),i=domIdx(nm,t);
+        if(i>=0)S.domains.splice(i,1);else S.domains.push({name:nm,tld:t,price:p});
+        var y=window.scrollY;renderSteps();show();window.scrollTo(0,y);
+      })});
+      box.querySelectorAll('[data-main]').forEach(function(b){b.addEventListener('click',function(){var i=+b.getAttribute('data-main'),d=S.domains.splice(i,1)[0];S.domains.unshift(d);show()})});
+      box.querySelectorAll('[data-rm]').forEach(function(b){b.addEventListener('click',function(){S.domains.splice(+b.getAttribute('data-rm'),1);renderSteps();show()})});
+      box.querySelectorAll('[data-v]').forEach(function(b){b.addEventListener('click',function(){S.brand=nm+b.getAttribute('data-v');$('#bn').value=S.brand;show()})});
+    }
+    $('#chk').addEventListener('click',function(){S.brand=$('#bn').value.trim();show()});
+    $('#bn').addEventListener('keydown',function(e){if(e.key==='Enter'){S.brand=e.target.value.trim();show()}});
+    show();
+  }
+
+  /* ---------- étape 2 : OMPIC ---------- */
+  function r2(m){
+    var o=S.ompic;
+    m.innerHTML=head(2,'Enregistrer sa marque à l\'OMPIC','Protégez votre nom et votre logo. Le site de l\'OMPIC s\'ouvre dans un nouvel onglet : votre parcours reste ici.')+
+    '<div class="card"><h2>1. Recherche d\'antériorité</h2><p class="hint" style="margin-bottom:10px">Vérifiez qu\'aucune marque proche n\'existe déjà pour « '+esc(S.brand)+' ».</p>'+
+    '<a class="btn" href="https://www.directinfo.ma" target="_blank" rel="noopener">Ouvrir DirectInfo (OMPIC) dans un nouvel onglet</a>'+
+    '<div style="margin-top:12px"><button class="chip" type="button" id="oS" aria-pressed="'+o.search+'">'+(o.search?'✓ ':'')+'J\'ai fait ma recherche</button></div></div>'+
+    '<div class="card"><h2>2. Classes à protéger</h2><div class="chips"><button class="chip" type="button" data-c="25" aria-pressed="'+o.classes[25]+'">Classe 25 · Vêtements</button><button class="chip" type="button" data-c="35" aria-pressed="'+o.classes[35]+'">Classe 35 · Vente et commerce</button></div>'+
+    '<p class="hint" style="margin-top:8px">Les classes proviennent de la classification de Nice. Un conseil en propriété industrielle peut confirmer votre choix.</p></div>'+
+    '<div class="card"><h2>3. Suivi du dépôt</h2><div class="chips">'+[['none','Pas encore déposé'],['filed','Dépôt effectué'],['done','Marque enregistrée']].map(function(s){return '<button class="chip" type="button" data-s="'+s[0]+'" aria-pressed="'+(o.status===s[0])+'">'+s[1]+'</button>'}).join('')+'</div>'+
+    '<div class="note w" style="margin-top:12px">Un logo généré par IA n\'est pas garanti unique. Lancez la recherche d\'antériorité avant de le déposer.</div></div>'+foot(2);
+    bindFoot(m);
+    $('#oS').addEventListener('click',function(){o.search=!o.search;r2(m);renderSteps()});
+    m.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-c');o.classes[k]=!o.classes[k];r2(m)})});
+    m.querySelectorAll('[data-s]').forEach(function(b){b.addEventListener('click',function(){o.status=b.getAttribute('data-s');r2(m)})});
+  }
+
+  /* ---------- étape 3 : logo et déclinaisons ---------- */
+  var GARMENTS=['Streetwear','Sportswear','Casual','Élégant','Enfant','Club et équipe'];
+  var STYLES=[['monogramme','Monogramme'],['emblème','Emblème'],['minimaliste','Minimaliste'],['typographique','Typographique'],['géométrique','Géométrique']];
+  var SYMBOLS=[['lettre','Initiale'],['soleil','Soleil'],['montagne','Montagne'],['arche','Arche'],['etoile','Étoile'],['couronne','Couronne']];
+  var MOODS=['Urbain','Premium','Sportif','Artisanal'];
+  function chipsHtml(list,key,cur){return list.map(function(x){var v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return '<button class="chip" type="button" data-k="'+key+'" data-v="'+esc(v)+'" aria-pressed="'+(cur===v)+'">'+esc(l)+'</button>'}).join('')}
+  function swHtml(key,cur){return LCOLORS.map(function(c){return '<button class="sw" type="button" data-k="'+key+'" data-v="'+c[1]+'" aria-label="'+c[0]+'" title="'+c[0]+'" aria-pressed="'+(cur===c[1])+'" style="background:'+c[1]+'"></button>'}).join('')}
+
+  /* traitement d'image dans le navigateur */
+  function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=rej;i.src=src})}
+  function toCanvas(img,max){
+    var w=img.naturalWidth,h=img.naturalHeight;
+    if(!w||!h||(w<=300&&h<=300&&/^data:image\/svg/.test(img.src))){w=h=max}
+    var k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c;
+  }
+  function hasAlpha(c){var a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(var i=3;i<a.length;i+=4)if(a[i]<250)return true;return false}
+  function mapC(c,fn){var n=document.createElement('canvas');n.width=c.width;n.height=c.height;var x=n.getContext('2d');x.drawImage(c,0,0);var d=x.getImageData(0,0,n.width,n.height);for(var i=0;i<d.data.length;i+=4)fn(d.data,i);x.putImageData(d,0,0);return n}
+  function cleanWhite(c){return mapC(c,function(a,i){var m=Math.min(a[i],a[i+1],a[i+2]);if(m>240)a[i+3]=0;else if(m>212)a[i+3]=Math.round(a[i+3]*(240-m)/28)})}
+  function dominant(c){var a=c.getContext('2d').getImageData(0,0,c.width,c.height).data,r=0,g=0,b=0,n=0;for(var i=0;i<a.length;i+=4){if(a[i+3]>200&&Math.min(a[i],a[i+1],a[i+2])<235){r+=a[i];g+=a[i+1];b+=a[i+2];n++}}if(!n)return '#1F2A4D';return '#'+[r,g,b].map(function(v){return Math.round(v/n).toString(16).padStart(2,'0')}).join('')}
+  function hex2rgb(h){var n=parseInt(h.slice(1),16);return [n>>16,(n>>8)&255,n&255]}
+  function lum(h){var c=hex2rgb(h);return (0.299*c[0]+0.587*c[1]+0.114*c[2])/255}
+  function tint(c,rgb){return mapC(c,function(a,i){a[i]=rgb[0];a[i+1]=rgb[1];a[i+2]=rgb[2]})}
+  function poster(c,rgb){return mapC(c,function(a,i){var l=(a[i]+a[i+1]+a[i+2])/3;var on=a[i+3]>128&&l<215;a[i]=rgb[0];a[i+1]=rgb[1];a[i+2]=rgb[2];a[i+3]=on?255:0})}
+  function badge(c,bg,round){
+    var n=document.createElement('canvas');n.width=n.height=600;var x=n.getContext('2d');x.fillStyle=bg;x.beginPath();
+    if(round)x.arc(300,300,300,0,7);else{x.moveTo(80,0);x.arcTo(600,0,600,600,80);x.arcTo(600,600,0,600,80);x.arcTo(0,600,0,0,80);x.arcTo(0,0,600,0,80);x.closePath()}
+    x.fill();var f=lum(bg)>.65?[27,27,31]:[255,255,255],t=tint(c,f),k=Math.min(360/t.width,360/t.height);
+    x.drawImage(t,300-t.width*k/2,300-t.height*k/2,t.width*k,t.height*k);return n;
+  }
+  function iconOnly(c,col){
+    var n=document.createElement('canvas');n.width=n.height=600;var x=n.getContext('2d');
+    x.save();x.beginPath();x.arc(300,300,290,0,7);x.clip();x.fillStyle='#fff';x.fillRect(0,0,600,600);
+    var k=Math.max(600/c.width,600/c.height)*1.15;x.drawImage(c,300-c.width*k/2,300-c.height*k/2,c.width*k,c.height*k);x.restore();
+    x.lineWidth=14;x.strokeStyle=col;x.beginPath();x.arc(300,300,293,0,7);x.stroke();return n;
+  }
+  function horizontal(c,name,col){
+    var n=document.createElement('canvas');n.width=1200;n.height=360;var x=n.getContext('2d'),k=320/c.height;
+    x.drawImage(c,20,20,c.width*k,320);var left=40+c.width*k;
+    x.fillStyle=col;x.textBaseline='middle';var fs=130;x.font='900 '+fs+'px Arial Black,Arial,sans-serif';
+    var w=x.measureText(name.toUpperCase()).width,avail=1160-left;if(w>avail){fs=Math.floor(fs*avail/w);x.font='900 '+fs+'px Arial Black,Arial,sans-serif'}
+    x.fillText(name.toUpperCase(),left,180);return n;
+  }
+  function cv(c){return c.toDataURL('image/png')}
+  function addUserLogo(src,sample){
+    return loadImg(src).then(function(img){
+      var c=toCanvas(img,800),note=sample?'Logo d\'exemple chargé : remplacez-le par le vôtre.':'Logo chargé.';
+      if(!hasAlpha(c)){c=cleanWhite(c);note=(sample?'':'Logo chargé. ')+'Le fond blanc a été supprimé automatiquement.'}
+      var dom=dominant(c),fg=lum(dom)>.65?'#1B1B1F':'#FFFFFF',W=c.width,H=c.height;
+      function it(label,canvas,bg,kind,c1){return {kind:kind||'var',label:label,src:cv(canvas),w:canvas.width,h:canvas.height,c1:c1||dom,c2:fg,bg:bg}}
+      var items=[it('Original',c,null,'up'),it('Noir',tint(c,[27,27,31]),null),it('Blanc',tint(c,[255,255,255]),'#14172B'),it('Couleur de marque',tint(c,hex2rgb(dom)),null),it('Pastille',badge(c,dom,true),null),it('Carré',badge(c,dom,false),null)];
+      S.base={canvas:c,dom:dom,W:W,H:H};
+      S.logos=S.logos.filter(function(l){return l.kind==='gen'}).concat(items);
+      S.logoSel=S.logos.length-items.length;S.upMsg=note;
+    });
+  }
+  function fileToLogo(f){
+    var ok=['image/png','image/jpeg','image/svg+xml'];
+    if(ok.indexOf(f.type)<0){S.upMsg='Format non pris en charge. Utilisez PNG, SVG ou JPG.';S.upErr=true;r3($('#main'));return}
+    if(f.size>15*1024*1024){S.upMsg='Fichier trop lourd (15 Mo maximum).';S.upErr=true;r3($('#main'));return}
+    S.upErr=false;var rd=new FileReader();
+    rd.onload=function(){addUserLogo(rd.result,false).then(function(){if(f.type==='image/jpeg')S.upMsg='JPG converti : fond blanc supprimé automatiquement. Un PNG transparent donne un résultat plus net.';renderSteps();if(S.view==='path'&&S.step===3)r3($('#main'))}).catch(function(){S.upMsg='Impossible de lire cette image.';S.upErr=true;r3($('#main'))})};
+    rd.readAsDataURL(f);
+  }
+  function aiCost(){return S.gen<3?'Offerte ('+(3-S.gen)+' restante'+(3-S.gen>1?'s':'')+')':'5 MAD'}
+  function aiVariant(kind){
+    if(S.busy||!S.base)return;
+    if(S.gen>=3){if(S.wallet<5){toast('Portefeuille insuffisant : rechargez pour continuer.');openWallet();return}S.wallet-=5}
+    S.busy=true;r3($('#main'));$('#walletAmt').textContent=mad(S.wallet);
+    setTimeout(function(){
+      try{
+        var b=S.base,c,label;
+        if(kind==='icon'){c=iconOnly(b.canvas,b.dom);label='Icône seule (IA)'}
+        else if(kind==='horiz'){c=horizontal(b.canvas,S.brand,b.dom);label='Version horizontale (IA)'}
+        else{c=poster(b.canvas,hex2rgb(b.dom));label='Broderie simplifiée (IA)'}
+        S.logos.push({kind:'var',label:label,src:cv(c),w:c.width,h:c.height,c1:b.dom,c2:'#FFFFFF',bg:null});
+      }catch(e){}
+      S.gen++;S.busy=false;if(S.view==='path'&&S.step===3)r3($('#main'));
+    },900);
+  }
+  function logoCards(kinds){
+    var out='',n=0;
+    S.logos.forEach(function(l,i){
+      if(kinds.indexOf(l.kind)<0)return;n++;
+      out+='<div class="logo'+(S.logoSel===i?' sel':'')+'"><img src="'+l.src+'" alt="'+esc(l.label)+'"'+(l.bg?' style="background:'+l.bg+'"':'')+'><b style="display:block;margin-top:6px;font-size:13.5px">'+esc(l.label)+'</b><button class="btn sm'+(S.logoSel===i?'':' light')+'" type="button" data-pick="'+i+'">'+(S.logoSel===i?'Utilisé ✓':'Utiliser')+'</button></div>';
+    });
+    return {html:out,n:n};
+  }
+  function upPanel(){
+    var h='<div class="card"><h2>Déposez votre logo</h2><label class="drop" id="drop"><input type="file" id="lfile" accept="image/png,image/svg+xml,image/jpeg"><strong>Déposez votre logo ici</strong><span>PNG ou SVG à fond transparent conseillé. Un JPG est accepté : son fond blanc est supprimé automatiquement.</span></label>'+
+    (S.upMsg?'<p class="note'+(S.upErr?' e':' ok')+'" style="margin-top:10px">'+esc(S.upMsg)+'</p>':'')+'</div>';
+    if(!S.base){return h+'<div class="card"><div class="note">Déposez votre logo pour voir ses déclinaisons.</div></div>'}
+    var c=logoCards(['up','var']);
+    h+='<div class="card"><h2>Déclinaisons de votre logo</h2><p class="hint" style="margin-bottom:10px">Préparées instantanément pour vos produits et votre boutique. Touchez « Utiliser » pour choisir celle qui sera posée sur les vêtements. Les versions 1 couleur conviennent aux logos sans grand aplat plein.</p><div class="grid g3">'+c.html+'</div></div>';
+    h+='<div class="card"><h2>Déclinaisons par IA</h2><p class="hint" style="margin-bottom:10px">Pour les versions qui demandent de redessiner votre logo : adaptées à l\'étiquette, à la broderie ou à un format horizontal. Coût : '+aiCost()+' chacune.</p>'+
+    '<div class="chips"><button class="btn light" type="button" data-ai="icon"'+(S.busy?' disabled':'')+'>Icône seule</button><button class="btn light" type="button" data-ai="horiz"'+(S.busy?' disabled':'')+'>Version horizontale</button><button class="btn light" type="button" data-ai="emb"'+(S.busy?' disabled':'')+'>Broderie simplifiée</button></div>'+
+    (S.busy?'<p class="hint" style="margin-top:10px">Génération en cours…</p>':'')+'<p class="demo">Démonstration : ces trois versions sont simulées. En production, Nano Banana redessine le logo à partir du vôtre. Les 3 premières générations IA sont offertes.</p></div>';
+    return h;
+  }
+  function genPanel(){
+    var o=S.lo,free=S.gen<3,left=Math.max(0,3-S.gen),g=logoCards(['gen']);
+    var h='<div class="card"><h2>Votre demande</h2><div class="grid" style="gap:14px">'+
+    '<div><span class="fl">Univers vestimentaire</span><div class="chips">'+chipsHtml(GARMENTS,'garment',o.garment)+'</div></div>'+
+    '<div><span class="fl">Style du logo</span><div class="chips">'+chipsHtml(STYLES,'style',o.style)+'</div></div>'+
+    '<div><span class="fl">Symbole</span><div class="chips">'+chipsHtml(SYMBOLS,'symbol',o.symbol)+'</div></div>'+
+    '<div><span class="fl">Ambiance</span><div class="chips">'+chipsHtml(MOODS,'mood',o.mood)+'</div></div>'+
+    '<div><span class="fl">Couleur principale</span><div class="sws">'+swHtml('c1',o.c1)+'</div></div>'+
+    '<div><span class="fl">Couleur secondaire</span><div class="sws">'+swHtml('c2',o.c2)+'</div></div>'+
+    '<div><label class="fl" for="ex">Un détail à ajouter (facultatif)</label><input id="ex" class="inp" style="width:100%" maxlength="80" value="'+esc(o.extra)+'" placeholder="ex. un motif inspiré du zellige"></div>'+
+    '</div><div class="note" style="margin-top:12px">Pour une étiquette tissée ou une broderie : 2 couleurs, des traits épais, un fond transparent. L\'assistant l\'applique pour vous.</div>'+
+    '<details style="margin-top:10px"><summary>Voir la demande envoyée à l\'IA</summary><div class="promptbox" id="pt">'+esc(promptText(o))+'</div></details>'+
+    '<div style="margin-top:14px"><button class="btn" id="gen" type="button"'+(S.busy?' disabled':'')+'>'+(S.busy?'Génération en cours…':(free?'Générer une proposition · '+left+' gratuite'+(left>1?'s':'')+' restante'+(left>1?'s':''):'Générer une proposition · 5 MAD'))+'</button></div>'+
+    '<p class="demo">Aperçu de démonstration : en production, l\'image est générée par Nano Banana. Les 3 premières générations sont offertes.</p></div>';
+    h+='<div class="card"><h2>Vos propositions ('+g.n+')</h2>'+(g.n?'<div class="grid g3">'+g.html+'</div>':'<p class="hint">Aucune proposition pour l\'instant. Touchez « Générer ».</p>')+'</div>';
+    return h;
+  }
+  function r3(m){
+    var o=S.lo,h=head(3,'Votre logo et ses déclinaisons','Déposez votre logo : nous préparons ses déclinaisons pour vos produits et votre boutique.');
+    h+='<div class="chips" style="margin-bottom:12px"><button class="chip" type="button" data-lt="up" aria-pressed="'+(S.logoTab==='up')+'">J\'ai déjà un logo</button><button class="chip" type="button" data-lt="gen" aria-pressed="'+(S.logoTab==='gen')+'">Je n\'ai pas de logo : le créer avec l\'IA</button></div>';
+    h+=(S.logoTab==='up'?upPanel():genPanel())+foot(3);
+    m.innerHTML=h;bindFoot(m);
+    m.querySelectorAll('[data-lt]').forEach(function(b){b.addEventListener('click',function(){S.logoTab=b.getAttribute('data-lt');r3(m)})});
+    m.querySelectorAll('[data-pick]').forEach(function(b){b.addEventListener('click',function(){S.logoSel=+b.getAttribute('data-pick');S.sim.logoSrc=null;var y=window.scrollY;r3(m);window.scrollTo(0,y);renderSteps()})});
+    m.querySelectorAll('[data-ai]').forEach(function(b){b.addEventListener('click',function(){aiVariant(b.getAttribute('data-ai'))})});
+    var lf=$('#lfile');
+    if(lf){
+      lf.addEventListener('change',function(){if(lf.files[0])fileToLogo(lf.files[0])});
+      var dr=$('#drop');
+      ['dragenter','dragover'].forEach(function(ev){dr.addEventListener(ev,function(e){e.preventDefault();dr.classList.add('over')})});
+      ['dragleave','drop'].forEach(function(ev){dr.addEventListener(ev,function(e){e.preventDefault();dr.classList.remove('over')})});
+      dr.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files[0];if(f)fileToLogo(f)});
+    }
+    if(S.logoTab==='gen'){
+      m.querySelectorAll('[data-k]').forEach(function(b){b.addEventListener('click',function(){o[b.getAttribute('data-k')]=b.getAttribute('data-v');r3(m)})});
+      $('#ex').addEventListener('input',function(e){o.extra=e.target.value;$('#pt').textContent=promptText(o)});
+      $('#gen').addEventListener('click',function(){
+        if(S.busy)return;
+        if(S.gen>=3){
+          if(S.wallet<5){toast('Portefeuille insuffisant : rechargez pour continuer.');openWallet();return}
+          S.wallet-=5;
+        }
+        S.busy=true;r3(m);$('#walletAmt').textContent=mad(S.wallet);
+        setTimeout(function(){
+          var l=makeLogo({name:S.brand,style:o.style,symbol:o.symbol,c1:o.c1,c2:o.c2},S.gen);
+          l.kind='gen';l.label='Proposition '+(S.logos.filter(function(x){return x.kind==='gen'}).length+1);l.w=240;l.h=240;l.bg=null;
+          S.logos.push(l);S.gen++;if(S.logoSel<0)S.logoSel=S.logos.length-1;S.busy=false;
+          if(S.view==='path'&&S.step===3){r3($('#main'));renderSteps()}
+        },900);
+      });
+    }
+  }
+
+  /* ---------- étape 4 : produits ---------- */
+  var SYN={
+    gender:{homme:'homme',men:'homme',masculin:'homme',femme:'femme',women:'femme',dame:'femme',feminin:'femme',enfant:'enfant',kid:'enfant',junior:'enfant',unisexe:'unisexe',mixte:'unisexe'},
+    style:{streetwear:'streetwear',urbain:'streetwear',oversize:'streetwear',sport:'sport',foot:'sport',football:'sport',club:'sport',equipe:'sport',maillot:'sport',premium:'premium',elegant:'premium',chic:'premium',casual:'casual',quotidien:'casual'},
+    mode:{sublimation:'sublimation',sublime:'sublimation',fullprint:'sublimation',integral:'sublimation'},
+    shape:{tshirt:'tee',tee:'tee',polo:'polo',hoodie:'hoodie',capuche:'hoodie',sweat:'sweat',pull:'sweat',jogging:'pants',pantalon:'pants',short:'short',veste:'jacket',coupevent:'jacket'}
+  };
+  function parseQ(q){
+    var f={gender:null,style:null,mode:null,shape:null,rest:[]};
+    q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[\s,;-]+/).filter(Boolean).forEach(function(w){
+      var hit=false;
+      ['gender','style','mode','shape'].forEach(function(k){if(!hit&&SYN[k][w]){f[k]=SYN[k][w];hit=true}});
+      if(!hit&&w.length>2)f.rest.push(w);
+    });
+    return f;
+  }
+  function filterProducts(q){
+    var f=parseQ(q);
+    return {f:f,list:PRODUCTS.filter(function(p){
+      if(f.gender&&p.g!==f.gender&&p.g!=='unisexe')return false;
+      if(f.style&&p.style.indexOf(f.style)<0)return false;
+      if(f.mode&&p.mode!==f.mode)return false;
+      if(f.shape&&p.shape!==f.shape)return false;
+      var nm=(p.name+' '+p.style).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+      return f.rest.every(function(w){return nm.indexOf(w)>=0});
+    })};
+  }
+  function moqText(p){return p.moq?'Dès '+p.moq+' pièces':'Quantité à définir'}
+  function r4(m){
+    var res=filterProducts(S.q),f=res.f,und=[];
+    if(f.gender)und.push('genre : '+f.gender);if(f.style)und.push('style : '+f.style);if(f.mode)und.push('mode : '+f.mode);if(f.shape)und.push('type : '+f.shape);
+    var qs=['homme','femme','enfant','streetwear','sport','premium','sublimation'];
+    m.innerHTML=head(4,'Choisir les produits','Depuis le catalogue AYLAL. Cherchez par nom, par style ou par genre, comme vous le diriez : « polo femme premium ».')+
+    '<div class="card"><label class="fl" for="q">Recherche</label><input id="q" class="inp" style="width:100%" value="'+esc(S.q)+'" placeholder="ex. hoodie streetwear, maillot sport homme…">'+
+    '<div class="chips" style="margin-top:10px">'+qs.map(function(w){return '<button class="chip" type="button" data-w="'+w+'" aria-pressed="'+(S.q.toLowerCase().indexOf(w)>=0)+'">'+w+'</button>'}).join('')+'</div>'+
+    (und.length?'<p class="hint" style="margin-top:10px">Compris : '+und.join(' · ')+'</p>':'')+'</div>'+
+    '<div class="card"><h2>'+res.list.length+' produit'+(res.list.length>1?'s':'')+(S.sel.length?' · '+S.sel.length+' sélectionné'+(S.sel.length>1?'s':''):'')+'</h2>'+
+    (res.list.length?'<div class="grid g3">'+res.list.map(function(p){
+      var on=S.sel.indexOf(p.id)>=0;
+      return '<div class="pcard'+(on?' sel':'')+'"><div class="ic">'+icon(p.shape)+'</div><b>'+p.name+'</b><div class="tags"><span class="pill">'+p.g+'</span><span class="pill'+(p.mode==='sublimation'?' w':'')+'">'+(p.mode==='sublimation'?'Sublimation':'Marquage')+'</span></div><span class="m">'+moqText(p)+'</span><button class="btn sm'+(on?'':' light')+'" type="button" data-p="'+p.id+'">'+(on?'Sélectionné ✓':'Ajouter')+'</button></div>';
+    }).join('')+'</div>':'<div class="note">Aucun produit ne correspond. Essayez un mot plus simple, par exemple « polo » ou « sport ».</div>')+
+    '<p class="demo">Les images sont illustratives : elles seront remplacées par les photos du catalogue.</p></div>'+foot(4);
+    bindFoot(m);
+    $('#q').addEventListener('input',function(e){S.q=e.target.value;var pos=e.target.selectionStart;r4(m);var q=$('#q');q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}});
+    m.querySelectorAll('[data-w]').forEach(function(b){b.addEventListener('click',function(){
+      var w=b.getAttribute('data-w'),parts=S.q.split(/\s+/).filter(Boolean),i=parts.indexOf(w);
+      if(i>=0)parts.splice(i,1);else parts.push(w);S.q=parts.join(' ');r4(m);
+    })});
+    m.querySelectorAll('[data-p]').forEach(function(b){b.addEventListener('click',function(){
+      var id=+b.getAttribute('data-p'),i=S.sel.indexOf(id);
+      if(i>=0)S.sel.splice(i,1);else S.sel.push(id);
+      var y=window.scrollY;r4(m);window.scrollTo(0,y);renderSteps();
+    })});
+  }
+
+  /* ---------- étape 5 : simulation ---------- */
+  var SIMSHAPES={tee:'short',polo:'short',hoodie:'long',sweat:'long'};
+  function prodById(id){return PRODUCTS.filter(function(p){return p.id===id})[0]}
+  function logoSource(){
+    if(S.sim.logoSrc)return {src:S.sim.logoSrc,w:S.sim.logoW,h:S.sim.logoH};
+    if(S.logoSel>=0){var lg=S.logos[S.logoSel];return {src:lg.src,w:lg.w||240,h:lg.h||240}}
+    return {src:DEMO_LOGO,w:200,h:200};
+  }
+  var DEMO_LOGO='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="M40 118V92A60 60 0 0 1 160 92V118" fill="none" stroke="#1F2A4D" stroke-width="10" stroke-linecap="round"/><path d="M66 118V96A34 34 0 0 1 134 96V118" fill="none" stroke="#1F2A4D" stroke-width="8" stroke-linecap="round"/><circle cx="100" cy="98" r="11" fill="#E8A33D"/><text x="100" y="168" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="34" letter-spacing="5" fill="#1F2A4D">NOUR</text></svg>');
+  var DEMO_DESIGN='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><pattern id="p" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="#1F2A4D"/><polygon points="'+STAR+'" fill="#F2EBDD"/><circle cx="50" cy="50" r="13" fill="#2F4BC0"/><path d="M0 0L12 0L0 12ZM100 0L88 0L100 12ZM0 100L12 100L0 88ZM100 100L88 100L100 88Z" fill="#E8A33D"/></pattern></defs><rect width="600" height="600" fill="url(#p)"/></svg>');
+
+  function simMannequinSVG(){
+    return '<svg id="mSvg" viewBox="0 -90 400 640" role="img" aria-label="Aperçu du vêtement sur mannequin, vue de face">'+
+    '<defs><clipPath id="teeClip"><path id="teePath" d="'+TEE+'"/></clipPath>'+
+    '<linearGradient id="sideShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".2" stop-color="#000" stop-opacity=".04"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient>'+
+    '<linearGradient id="topLight" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
+    '<filter id="weave" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix type="saturate" values="0"/></filter>'+
+    '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>'+
+    '<ellipse cx="200" cy="540" rx="150" ry="12" fill="#14172B" opacity=".14" filter="url(#soft)"/>'+
+    '<g id="body"><path d="M100 420L300 420L296 548L212 548L200 470L188 548L104 548Z" fill="#2B2F3E"/>'+
+    '<rect class="sk" x="182" y="12" width="36" height="66" rx="12"/><ellipse class="sk" cx="200" cy="-22" rx="31" ry="40"/><path id="hair" d="" fill="#1B1B1F"/>'+
+    '<g id="armsS"><polygon class="sk" points="14,164 58,192 56,340 22,338"/><polygon class="sk" points="386,164 342,192 344,340 378,338"/><ellipse class="sk" cx="40" cy="352" rx="17" ry="21"/><ellipse class="sk" cx="360" cy="352" rx="17" ry="21"/></g>'+
+    '<g id="armsL"><ellipse class="sk" cx="50" cy="326" rx="15" ry="19"/><ellipse class="sk" cx="350" cy="326" rx="15" ry="19"/></g>'+
+    '<path id="hood" d="M138 58Q200 -22 262 58Q200 110 138 58Z" fill="#999"/></g>'+
+    '<g clip-path="url(#teeClip)"><rect id="gFill" x="0" y="40" width="400" height="410" fill="#F3F1EC"/>'+
+    '<image id="designImg" x="0" y="0" width="0" height="0" preserveAspectRatio="none" hidden="true"/>'+
+    '<image id="logoImg" x="0" y="0" width="0" height="0" preserveAspectRatio="xMidYMid meet" hidden="true"/>'+
+    '<g style="mix-blend-mode:multiply;pointer-events:none"><rect x="0" y="40" width="400" height="410" fill="url(#sideShade)"/>'+
+    '<path d="M150 190Q165 260 150 330" fill="none" stroke="#000" stroke-opacity=".10" stroke-width="10" filter="url(#soft)"/><path d="M255 220Q242 290 258 360" fill="none" stroke="#000" stroke-opacity=".09" stroke-width="12" filter="url(#soft)"/><path d="M100 380Q200 396 300 380" fill="none" stroke="#000" stroke-opacity=".10" stroke-width="10" filter="url(#soft)"/>'+
+    '<rect x="0" y="40" width="400" height="410" filter="url(#weave)" opacity=".16"/></g>'+
+    '<rect x="0" y="40" width="400" height="410" fill="url(#topLight)" style="mix-blend-mode:soft-light;pointer-events:none"/></g>'+
+    '<g id="cTee" style="pointer-events:none"><path id="nBack" d="M150 56Q200 66 250 56Q200 96 150 56Z" fill="#CFCBC2"/><path id="nRib" d="M150 56Q200 96 250 56" fill="none" stroke="#E4E0D8" stroke-width="7" stroke-linecap="round"/></g>'+
+    '<g id="cPolo" style="pointer-events:none" hidden="true"><path id="poloL" d="M146 54L190 38L204 100L172 114Z" stroke="#000" stroke-opacity=".25"/><path id="poloR" d="M254 54L210 38L196 100L228 114Z" stroke="#000" stroke-opacity=".25"/><rect id="plk" x="192" y="100" width="16" height="72" stroke="#000" stroke-opacity=".2"/><circle cx="200" cy="116" r="2.6" fill="#14172B" fill-opacity=".7"/><circle cx="200" cy="138" r="2.6" fill="#14172B" fill-opacity=".7"/><circle cx="200" cy="160" r="2.6" fill="#14172B" fill-opacity=".7"/></g>'+
+    '<g id="cHood" style="pointer-events:none" hidden="true"><path id="hIn" d="M150 56Q200 100 250 56Q200 70 150 56Z" fill="#777"/><path d="M186 92L184 150M214 92L216 150" stroke="#F3F1EC" stroke-width="3" stroke-linecap="round"/><path d="M128 336L272 336L290 402L110 402Z" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="3"/></g>'+
+    '<rect id="zoneGuide" x="0" y="0" width="0" height="0" rx="6" fill="none" stroke="#2F4BC0" stroke-width="1.5" stroke-dasharray="5 4" style="pointer-events:none" hidden="true"/></svg>';
+  }
+  var FLAT='<svg id="flatSvg" viewBox="0 0 800 520" role="img" aria-label="Gabarit à plat : devant, dos et manches">'+
+    '<defs><path id="pFront" d="M110 40Q160 84 210 40L262 62Q250 120 264 150L264 340L56 340L56 150Q70 120 58 62Z"/><path id="pBack" d="M350 40Q400 56 450 40L502 62Q490 120 504 150L504 340L296 340L296 150Q310 120 298 62Z"/><path id="pSL" d="M552 52L742 52L772 164L560 164Z"/><path id="pSR" d="M552 214L742 214L772 326L560 326Z"/>'+
+    '<clipPath id="flatClip"><use href="#pFront"/><use href="#pBack"/><use href="#pSL"/><use href="#pSR"/></clipPath></defs>'+
+    '<rect width="800" height="520" fill="#EEF0F7"/><g clip-path="url(#flatClip)"><rect width="800" height="520" fill="#F3F1EC"/><image id="flatImg" x="0" y="0" width="0" height="0" preserveAspectRatio="none"/></g>'+
+    '<g fill="none" stroke="#14172B" stroke-width="2" stroke-dasharray="7 5" opacity=".7"><use href="#pFront"/><use href="#pBack"/><use href="#pSL"/><use href="#pSR"/></g>'+
+    '<g font-family="Instrument Sans,sans-serif" font-size="15" font-weight="600" fill="#14172B"><text x="160" y="372" text-anchor="middle">Devant</text><text x="400" y="372" text-anchor="middle">Dos</text><text x="657" y="184" text-anchor="middle">Manche gauche</text><text x="657" y="346" text-anchor="middle">Manche droite</text></g>'+
+    '<text x="400" y="440" text-anchor="middle" font-family="Instrument Sans,sans-serif" font-size="14" fill="#575D78">Vérifiez les raccords du motif aux coutures.</text></svg>';
+
+  function r5(m){
+    var sims=S.sel.map(prodById).filter(function(p){return p&&SIMSHAPES[p.shape]});
+    var h=head(5,'Visualiser sa marque sur les produits','Posez votre logo ou votre design sur vos produits, avec les mannequins AYLAL.');
+    if(!sims.length){
+      h+='<div class="card"><div class="note w">Aucun produit simulable sélectionné. La simulation fonctionne pour les t-shirts, polos, sweats et hoodies. Les pantalons, shorts et vestes arrivent ensuite.</div><div style="margin-top:12px"><button class="btn" type="button" data-go="4">Choisir des produits</button></div></div>'+foot(5);
+      m.innerHTML=h;bindFoot(m);return;
+    }
+    if(!S.sim.pid||!sims.some(function(p){return p.id===S.sim.pid}))S.sim.pid=sims[0].id;
+    h+='<div class="sim"><div><div class="chips" style="margin-bottom:10px" id="ptabs">'+sims.map(function(p){return '<button class="chip" type="button" data-pid="'+p.id+'" aria-pressed="'+(p.id===S.sim.pid)+'">'+p.name+'</button>'}).join('')+'</div>'+
+    '<div class="chips" id="stabs" style="margin-bottom:10px" hidden><button class="chip" type="button" data-tab="flat">Gabarit à plat</button><button class="chip" type="button" data-tab="man">Sur mannequin</button></div>'+
+    '<div class="stage" id="stage">'+simMannequinSVG()+FLAT+'</div>'+
+    '<div class="chips" style="margin-top:10px" id="mans"><span class="hint" style="align-self:center">Mannequin</span>'+MANNEQUINS.map(function(x){return '<button class="chip" type="button" data-man="'+x.id+'" aria-pressed="'+(S.sim.man===x.id)+'"><span style="width:14px;height:14px;border-radius:50%;display:inline-block;background:'+x.skin+'"></span>'+x.id+'</button>'}).join('')+'</div>'+
+    '<p class="demo">Vue de face. Dos et manches : bientôt. Silhouettes illustratives, remplacées par vos mannequins générés.</p></div>'+
+    '<div class="card" id="ctl"></div></div>'+foot(5);
+    m.innerHTML=h;bindFoot(m);
+    m.querySelectorAll('[data-pid]').forEach(function(b){b.addEventListener('click',function(){S.sim.pid=+b.getAttribute('data-pid');S.sim.tab='flat';r5(m)})});
+    m.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){S.sim.tab=b.getAttribute('data-tab');simUpdate()})});
+    m.querySelectorAll('[data-man]').forEach(function(b){b.addEventListener('click',function(){S.sim.man=+b.getAttribute('data-man');m.querySelectorAll('[data-man]').forEach(function(c){c.setAttribute('aria-pressed',String(c===b))});simUpdate()})});
+    simBind();simUpdate();
+  }
+  function simBind(){
+    var logoImg=$('#logoImg'),mSvg=$('#mSvg'),drag=null;
+    function pt(e){var p=mSvg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(mSvg.getScreenCTM().inverse())}
+    logoImg.addEventListener('pointerdown',function(e){e.preventDefault();try{logoImg.setPointerCapture(e.pointerId)}catch(x){}var p=pt(e);drag={dx:S.sim.x-p.x,dy:S.sim.y-p.y}});
+    logoImg.addEventListener('pointermove',function(e){if(!drag)return;var p=pt(e),z=ZONES[S.sim.zone];S.sim.x=clamp(p.x+drag.dx,z.x[0],z.x[1]);S.sim.y=clamp(p.y+drag.dy,z.y[0],z.y[1]);simUpdate(true)});
+    ['pointerup','pointercancel'].forEach(function(ev){logoImg.addEventListener(ev,function(){drag=null})});
+    var st=$('#stage');
+    st.addEventListener('dragover',function(e){e.preventDefault()});
+    st.addEventListener('drop',function(e){e.preventDefault();simFile(e.dataTransfer&&e.dataTransfer.files[0])});
+  }
+  function simCtl(p,sub){
+    var s=S.sim,h='';
+    if(!sub){
+      h+='<h2>Couleur</h2><div class="sws" style="margin-bottom:14px">'+COLORS.map(function(c,i){return '<button class="sw" type="button" data-c="'+i+'" aria-label="'+c[0]+'" title="'+c[0]+'" aria-pressed="'+(c===s.color)+'" style="background:'+c[1]+'"></button>'}).join('')+'</div>';
+    }
+    h+='<h2>'+(sub?'Votre design global':'Votre logo')+'</h2>';
+    h+='<label class="drop" id="drop"><input type="file" id="file" accept="image/png,image/svg+xml,image/jpeg"><strong>'+(sub?'Déposez votre design ici':'Déposez un autre logo')+'</strong><span>'+(sub?'PNG ou JPG haute résolution (3000 px conseillés)':'PNG ou SVG transparent. Un JPG est converti : son fond blanc est supprimé.')+'</span></label>';
+    h+='<p class="note" id="fmsg" style="margin-top:10px" hidden></p><div class="ctl" style="margin-top:12px">';
+    if(!sub){
+      h+='<div class="row"><label>Emplacement</label><div class="chips">'+Object.keys(ZONES).map(function(k){return '<button class="chip" type="button" data-z="'+k+'" aria-pressed="'+(s.zone===k)+'">'+ZONES[k].label+'</button>'}).join('')+'</div></div>'+
+      '<div class="row"><label for="sizeR">Taille</label><input type="range" id="sizeR" min="24" max="170"></div><div class="row"><label for="rotR">Rotation</label><input type="range" id="rotR" min="-45" max="45"></div>'+
+      '<p class="hint">Faites glisser le logo directement sur le vêtement. Source : '+(s.logoSrc?'fichier déposé':(S.logoSel>=0?'logo choisi à l\'étape 3':'logo d\'exemple'))+'.</p>';
+    }else{
+      h+='<div class="row"><label for="scaleR">Échelle</label><input type="range" id="scaleR" min="100" max="300"></div><p class="hint">Le design couvre tout le vêtement : pas de nuancier.</p>';
+    }
+    h+='<button class="btn" type="button" id="saveSim">Enregistrer cette simulation</button><p class="hint">'+s.saved.length+' simulation'+(s.saved.length>1?'s':'')+' enregistrée'+(s.saved.length>1?'s':'')+' pour le lancement de la boutique.</p></div>';
+    return h;
+  }
+  function simUpdate(light){
+    var s=S.sim,p=prodById(s.pid);if(!p||!$('#mSvg'))return;
+    var sub=p.mode==='sublimation',shape=SIMSHAPES[p.shape],isLong=shape==='long',hood=p.shape==='hoodie',polo=p.shape==='polo';
+    var mn=MANNEQUINS.filter(function(x){return x.id===s.man})[0];
+    var ctl=$('#ctl');
+    if(!light||!ctl.firstChild){ctl.innerHTML=simCtl(p,sub);bindCtl(p,sub)}
+    $('#stabs').hidden=!sub;
+    var showFlat=sub&&s.tab==='flat';
+    sh($('#flatSvg'),!showFlat);sh($('#mSvg'),showFlat);
+    $('#mans').hidden=showFlat;
+    document.querySelectorAll('[data-tab]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-tab')===s.tab))});
+    document.querySelectorAll('.sk').forEach(function(e){e.style.fill=mn.skin});
+    $('#hair').setAttribute('d',mn.g==='f'?'M166 -20Q160 -72 200 -72Q240 -72 234 -20L240 50Q226 34 226 -10Q200 -52 174 -10Q174 34 160 50Z':'M168 -28Q165 -70 200 -70Q235 -70 232 -28Q220 -50 200 -50Q180 -50 168 -28Z');
+    $('#teePath').setAttribute('d',isLong?LONG:TEE);
+    sh($('#armsS'),isLong);sh($('#armsL'),!isLong);
+    var fill=sub?'#F3F1EC':s.color[1];
+    $('#gFill').setAttribute('fill',fill);
+    sh($('#cTee'),polo||hood);sh($('#cPolo'),!polo);sh($('#cHood'),!hood);sh($('#hood'),!hood);
+    $('#hood').setAttribute('fill',shade(fill,-.18));$('#hIn').setAttribute('fill',shade(fill,-.4));
+    $('#nBack').setAttribute('fill',shade(fill,-.32));$('#nRib').setAttribute('stroke',shade(fill,-.06));
+    $('#poloL').setAttribute('fill',shade(fill,-.04));$('#poloR').setAttribute('fill',shade(fill,-.04));$('#plk').setAttribute('fill',shade(fill,-.1));
+    var dI=$('#designImg'),fI=$('#flatImg'),lI=$('#logoImg'),g=$('#zoneGuide');
+    var d=s.design||{src:DEMO_DESIGN,w:600,h:600};
+    sh(dI,!sub);sh(fI,!sub);
+    if(sub){
+      dI.setAttribute('href',d.src);fI.setAttribute('href',d.src);
+      cover(dI,d.w,d.h,10,40,380,410,s.scale);cover(fI,d.w,d.h,0,0,800,520,s.scale);
+      var sc=$('#scaleR');if(sc)sc.value=Math.round(s.scale*100);
+    }
+    sh(lI,sub);sh(g,sub);
+    if(!sub){
+      var L=logoSource(),z=ZONES[s.zone],w=s.size,hh=s.size*(L.h/L.w);
+      s.x=clamp(s.x,z.x[0],z.x[1]);s.y=clamp(s.y,z.y[0],z.y[1]);
+      lI.setAttribute('href',L.src);lI.setAttribute('width',w);lI.setAttribute('height',hh);lI.setAttribute('x',-w/2);lI.setAttribute('y',-hh/2);
+      lI.setAttribute('transform','translate('+s.x+' '+s.y+') rotate('+s.rot+')');
+      g.setAttribute('x',z.x[0]-8);g.setAttribute('y',z.y[0]-8);g.setAttribute('width',z.x[1]-z.x[0]+16);g.setAttribute('height',z.y[1]-z.y[0]+16);
+      var sr=$('#sizeR'),rr=$('#rotR');if(sr)sr.value=s.size;if(rr)rr.value=s.rot;
+    }
+  }
+  function cover(img,iw,ih,bx,by,bw,bh,k){var s=Math.max(bw/iw,bh/ih)*k,w=iw*s,h=ih*s;img.setAttribute('width',w);img.setAttribute('height',h);img.setAttribute('x',bx+bw/2-w/2);img.setAttribute('y',by+bh/2-h/2)}
+  function bindCtl(p,sub){
+    var s=S.sim;
+    document.querySelectorAll('#ctl [data-c]').forEach(function(b){b.addEventListener('click',function(){s.color=COLORS[+b.getAttribute('data-c')];document.querySelectorAll('#ctl [data-c]').forEach(function(c){c.setAttribute('aria-pressed',String(c===b))});simUpdate(true)})});
+    document.querySelectorAll('#ctl [data-z]').forEach(function(b){b.addEventListener('click',function(){s.zone=b.getAttribute('data-z');var z=ZONES[s.zone];s.x=z.cx;s.y=z.cy;s.size=z.size;s.rot=0;document.querySelectorAll('#ctl [data-z]').forEach(function(c){c.setAttribute('aria-pressed',String(c===b))});simUpdate(true)})});
+    var a=$('#sizeR'),r=$('#rotR'),k=$('#scaleR');
+    if(a)a.addEventListener('input',function(e){s.size=+e.target.value;simUpdate(true)});
+    if(r)r.addEventListener('input',function(e){s.rot=+e.target.value;simUpdate(true)});
+    if(k)k.addEventListener('input',function(e){s.scale=+e.target.value/100;simUpdate(true)});
+    var f=$('#file'),dr=$('#drop');
+    f.addEventListener('change',function(){simFile(f.files[0]);f.value=''});
+    ['dragenter','dragover'].forEach(function(ev){dr.addEventListener(ev,function(e){e.preventDefault();dr.classList.add('over')})});
+    ['dragleave','drop'].forEach(function(ev){dr.addEventListener(ev,function(e){e.preventDefault();dr.classList.remove('over')})});
+    dr.addEventListener('drop',function(e){simFile(e.dataTransfer&&e.dataTransfer.files[0])});
+    $('#saveSim').addEventListener('click',function(){
+      s.saved.push({name:p.name,mode:p.mode,color:sub?null:s.color[0],man:s.man});
+      toast('Simulation enregistrée');renderSteps();$('#ctl').innerHTML=simCtl(p,sub);bindCtl(p,sub);simUpdate(true);
+    });
+  }
+  function fmsg(t,k){var e=$('#fmsg');if(!e)return;e.hidden=!t;e.className='note '+(k||'');e.textContent=t||''}
+  function simFile(f){
+    if(!f)return;var p=prodById(S.sim.pid),sub=p.mode==='sublimation';
+    if(['image/png','image/jpeg','image/svg+xml'].indexOf(f.type)<0){fmsg('Format non pris en charge. Utilisez PNG, SVG ou JPG.','e');return}
+    var r=new FileReader();
+    r.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var w=img.naturalWidth||300,h=img.naturalHeight||300,raster=f.type!=='image/svg+xml';
+        if(sub){S.sim.design={src:r.result,w:w,h:h};S.sim.scale=1;
+          if(raster&&Math.max(w,h)<2000)fmsg('Résolution faible ('+w+' × '+h+' px) : l\'impression risque d\'être floue.','w');else fmsg('Design chargé.','ok');
+        }else if(f.type==='image/jpeg'){
+          var c=document.createElement('canvas'),k=Math.min(1,1000/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);
+          var x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);var d=x.getImageData(0,0,c.width,c.height),a=d.data;
+          for(var i=0;i<a.length;i+=4){var mn=Math.min(a[i],a[i+1],a[i+2]);if(mn>240)a[i+3]=0;else if(mn>212)a[i+3]=Math.round(a[i+3]*(240-mn)/28)}
+          x.putImageData(d,0,0);S.sim.logoSrc=c.toDataURL('image/png');S.sim.logoW=c.width;S.sim.logoH=c.height;fmsg('JPG converti : fond blanc supprimé automatiquement.','w');
+        }else{S.sim.logoSrc=r.result;S.sim.logoW=w;S.sim.logoH=h;fmsg('Logo chargé.','ok')}
+        var z=ZONES[S.sim.zone];S.sim.x=z.cx;S.sim.y=z.cy;simUpdate(true);
+      };
+      img.onerror=function(){fmsg('Impossible de lire cette image.','e')};
+      img.src=r.result;
+    };
+    r.readAsDataURL(f);
+  }
+
+  /* ---------- page mannequins ---------- */
+  function renderMan(m){
+    m.innerHTML='<div class="pg-head"><div class="eyebrow">Bibliothèque</div><h1>Nos mannequins</h1><p>Des mannequins réalistes, générés par IA : aucune personne réelle, donc aucun contrat de cession individuel à gérer. Choisissez-en un pour votre simulation.</p></div>'+
+    '<div class="grid g3">'+MANNEQUINS.map(function(x){
+      var on=S.sim.man===x.id;
+      return '<div class="mcard'+(on?' sel':'')+'"><div class="im">'+manSVG(x.skin,x.g)+'</div><b>'+x.name+'</b><div class="tags"><span class="pill">'+(x.g==='f'?'Femme':'Homme')+'</span><span class="pill">'+x.m+'</span></div><div class="tags"><span class="pill ok">Face</span><span class="pill">Dos · bientôt</span><span class="pill">3/4 · bientôt</span></div><button class="btn sm'+(on?'':' light')+'" type="button" data-u="'+x.id+'">'+(on?'Utilisé ✓':'Utiliser dans le simulateur')+'</button></div>';
+    }).join('')+'</div>'+
+    '<div class="card" style="margin-top:12px"><h2>Comment ils sont créés</h2><div class="list"><div class="rowi"><div class="g"><b>Génération par Nano Banana</b><span>Chaque mannequin part d\'une image de référence pour garder le même visage et la même morphologie.</span></div></div><div class="rowi"><div class="g"><b>À valider avant la mise en ligne</b><span>La cohérence d\'une pose à l\'autre et les conditions d\'usage commercial du fournisseur sont à tester.</span></div></div></div><p class="demo">Silhouettes illustratives : les mannequins réels générés les remplaceront.</p></div>';
+    m.querySelectorAll('[data-u]').forEach(function(b){b.addEventListener('click',function(){S.sim.man=+b.getAttribute('data-u');toast('Mannequin sélectionné pour le simulateur');renderMan(m)})});
+  }
+
+  /* ---------- étape 6 : thème ---------- */
+  function themeVars(t){
+    var ac=S.adapt&&S.logoSel>=0?S.logos[S.logoSel].c1:t.ac;
+    var btn=t.btn;
+    return '--bg:'+t.bg+';--sink:'+t.ink+';--sacc:'+ac+';--sbtn:'+(S.adapt&&S.logoSel>=0?'#FFFFFF':btn)+';--scard:'+t.card+';--sfont:'+t.font+';--sr:'+t.r;
+  }
+  function storefront(t,big){
+    var logo=S.logoSel>=0?'<img src="'+S.logos[S.logoSel].src+'" alt="">':'<span style="width:30px;height:30px;border-radius:6px;background:rgba(128,128,128,.3)"></span>';
+    var ps=(S.sel.length?S.sel.map(prodById):PRODUCTS.slice(0,3)).filter(Boolean).slice(0,3);
+    return '<div class="sf'+(big?' big':'')+'" style="'+themeVars(t)+'"><div class="sfh">'+logo+'<span class="sfn">'+esc(S.brand.toUpperCase())+'</span><nav><span>Boutique</span><span>Nouveautés</span><span>Contact</span></nav></div>'+
+    '<div class="sfhero"><h3>Collection '+esc(S.brand)+'</h3><p>Des vêtements pensés au Maroc.</p><span class="sfb">Découvrir</span></div>'+
+    '<div class="sfg">'+ps.map(function(p){return '<div class="sfc">'+icon(p.shape,'#C9CEE4')+p.name+'</div>'}).join('')+'</div></div>';
+  }
+  function r6(m){
+    m.innerHTML=head(6,'Choisir le thème de la boutique','Des thèmes WooCommerce créés par AYLAL, aux couleurs de votre marque. Vous les achetez ici, sans quitter le site.')+
+    '<div class="card"><label class="chip" style="cursor:pointer" for="adp"><input type="checkbox" id="adp" '+(S.adapt?'checked':'')+' style="width:18px;height:18px;accent-color:#2F4BC0"> Adapter les couleurs à mon logo</label></div>'+
+    '<div class="grid g2">'+THEMES.map(function(t){
+      var on=S.theme===t.id;
+      return '<div class="card" style="margin:0;border-color:'+(on?'var(--blue)':'var(--line)')+'">'+storefront(t,false)+'<div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b style="font-family:var(--display);font-size:17px">'+t.name+'</b><div class="hint">'+t.tag+'</div></div><span class="price">'+mad(t.price)+'</span></div><div class="inl" style="margin-top:10px"><button class="btn light sm" type="button" data-pv="'+t.id+'">Aperçu</button><button class="btn sm'+(on?'':' light')+'" type="button" data-th="'+t.id+'">'+(on?'Choisi ✓':'Choisir')+'</button></div></div>';
+    }).join('')+'</div><p class="demo">Aperçus aux couleurs de votre marque. Prix d\'exemple, paiement unique, mises à jour incluses.</p>'+foot(6);
+    bindFoot(m);
+    $('#adp').addEventListener('change',function(e){S.adapt=e.target.checked;r6(m)});
+    m.querySelectorAll('[data-th]').forEach(function(b){b.addEventListener('click',function(){S.theme=S.theme===b.getAttribute('data-th')?null:b.getAttribute('data-th');var y=window.scrollY;r6(m);window.scrollTo(0,y);renderSteps()})});
+    m.querySelectorAll('[data-pv]').forEach(function(b){b.addEventListener('click',function(){
+      var t=THEMES.filter(function(x){return x.id===b.getAttribute('data-pv')})[0];
+      openDlg('<h2>Thème '+t.name+'</h2>'+storefront(t,true)+'<div class="inl" style="margin-top:14px"><button class="btn light" id="dc" type="button">Fermer</button><button class="btn" id="dch" type="button">Choisir ce thème</button></div>');
+      $('#dc').addEventListener('click',closeDlg);$('#dch').addEventListener('click',function(){S.theme=t.id;closeDlg();r6(m);renderSteps()});
+    })});
+  }
+
+  /* ---------- étape 7 : hébergement ---------- */
+  function r7(m){
+    m.innerHTML=head(7,'Choisir l\'hébergement','Votre boutique est hébergée et mise en route par AYLAL. Vous payez ici, depuis votre portefeuille.')+
+    '<div class="grid g2">'+PLANS.map(function(p){
+      var on=S.plan===p.id;
+      return '<div class="card" style="margin:0;border-color:'+(on?'var(--blue)':'var(--line)')+'"><h2>'+p.name+'</h2><p class="price" style="font-size:24px">'+mad(p.price)+' <span class="hint" style="font-weight:400">/ mois</span></p><div class="list" style="margin:12px 0">'+p.d.map(function(x){return '<div class="hint" style="color:var(--ink)">✓ '+x+'</div>'}).join('')+'</div><button class="btn'+(on?'':' light')+'" type="button" style="width:100%" data-pl="'+p.id+'">'+(on?'Choisi ✓':'Choisir')+'</button></div>';
+    }).join('')+'</div><div class="note" style="margin-top:12px">WordPress, WooCommerce, certificat SSL et sauvegardes sont installés pour vous. Prix d\'exemple.</div>'+foot(7);
+    bindFoot(m);
+    m.querySelectorAll('[data-pl]').forEach(function(b){b.addEventListener('click',function(){S.plan=S.plan===b.getAttribute('data-pl')?null:b.getAttribute('data-pl');var y=window.scrollY;r7(m);window.scrollTo(0,y);renderSteps()})});
+  }
+
+  /* ---------- étape 8 : lancement ---------- */
+  var TASKS=['Réserver les noms de domaine et configurer les redirections','Créer l\'hébergement','Installer WordPress et WooCommerce','Installer le thème, appliquer logo et couleurs','Importer les produits choisis','Générer les visuels sur mannequins','Rédiger les pages (À propos, CGV, fiches produits)','Relier les moyens de paiement','Tester et mettre en ligne'];
+  function totals(){
+    var th=THEMES.filter(function(t){return t.id===S.theme})[0],pl=PLANS.filter(function(p){return p.id===S.plan})[0],lines=[];
+    S.domains.forEach(function(d,i){lines.push(['Domaine '+d.name+d.tld+(i===0?' (principal, 1 an)':' (1 an)'),d.price])});
+    if(pl)lines.push(['Hébergement '+pl.name+' (1er mois)',pl.price]);
+    if(th)lines.push(['Thème '+th.name,th.price]);
+    return {lines:lines,total:lines.reduce(function(a,l){return a+l[1]},0)};
+  }
+  function r8(m){
+    var t=totals(),miss=[];
+    if(!S.domains.length)miss.push('domaine (étape 1)');if(S.logoSel<0)miss.push('logo (étape 3)');if(!S.sel.length)miss.push('produits (étape 4)');if(!S.theme)miss.push('thème (étape 6)');if(!S.plan)miss.push('hébergement (étape 7)');
+    var L=S.launch,h=head(8,'Lancer la boutique','L\'agent IA relie tout ce que vous avez validé et met votre boutique en ligne.');
+    h+='<div class="card"><h2>Votre projet</h2><div class="list">'+
+    [['Marque',S.brand,true],['Domaines',S.domains.length?S.domains[0].name+S.domains[0].tld+(S.domains.length>1?' + '+(S.domains.length-1)+' redirigé'+(S.domains.length>2?'s':''):''):'À choisir',S.domains.length>0],['Marque déposée',S.ompic.search?'Recherche faite':'À faire (recommandé)',S.ompic.search],['Logo',S.logoSel>=0?S.logos[S.logoSel].label:'À ajouter',S.logoSel>=0],['Produits',S.sel.length+' sélectionné'+(S.sel.length>1?'s':''),S.sel.length>0],['Simulations',S.sim.saved.length+' enregistrée'+(S.sim.saved.length>1?'s':''),S.sim.saved.length>0],['Thème',S.theme?THEMES.filter(function(x){return x.id===S.theme})[0].name:'À choisir',!!S.theme],['Hébergement',S.plan?PLANS.filter(function(x){return x.id===S.plan})[0].name:'À choisir',!!S.plan]].map(function(r){
+      return '<div class="rowi"><div class="g"><b>'+r[0]+'</b><span>'+esc(r[1])+'</span></div><span class="pill '+(r[2]?'ok':'w')+'">'+(r[2]?'Prêt':'À faire')+'</span></div>';
+    }).join('')+'</div></div>';
+    h+='<div class="card"><h2>Paiement</h2><div class="list">'+t.lines.map(function(l){return '<div class="rowi"><div class="g">'+esc(l[0])+'</div><span class="price">'+mad(l[1])+'</span></div>'}).join('')+'<div class="rowi"><div class="g"><b>Total</b></div><span class="price" style="font-size:18px">'+mad(t.total)+'</span></div></div>'+
+    '<p class="hint" style="margin-top:8px">Débité de votre portefeuille : '+mad(S.wallet)+' disponible.</p>'+
+    (S.wallet<t.total?'<div class="note w" style="margin-top:10px">Il manque '+mad(t.total-S.wallet)+'. Rechargez par virement bancaire (recommandé pour les professionnels), carte bancaire (CMI) ou PayPal.</div><div style="margin-top:10px"><button class="btn light" type="button" id="rech">Recharger le portefeuille</button></div>':'')+'</div>';
+    if(!L){
+      h+='<div class="card">'+(miss.length?'<div class="note w">Pour lancer, il manque : '+miss.join(', ')+'.</div>':'')+'<div style="margin-top:12px"><button class="btn" type="button" id="go" style="width:100%;min-height:52px;font-size:16px"'+(miss.length||S.wallet<t.total?' disabled':'')+'>Lancer ma boutique avec l\'agent IA</button></div></div>';
+    }else{
+      h+='<div class="card"><h2>'+(L.finished?'Votre boutique est en ligne (démo)':'L\'agent IA travaille…')+'</h2><div class="bar" aria-hidden="true"><i id="pgb" style="width:'+Math.round(L.i/TASKS.length*100)+'%"></i></div><div class="list">'+TASKS.map(function(x,i){return '<div class="task'+(i<L.i?' ok':(i===L.i&&!L.finished?' run':''))+'"><span class="dot">'+(i<L.i?'✓':'')+'</span><span>'+x+'</span></div>'}).join('')+'</div>'+
+      (L.finished?'<div class="note ok" style="margin-top:12px">Adresse de la boutique : <b>https://www.'+esc(S.domains[0].name+S.domains[0].tld)+'</b>'+(S.domains.length>1?'<br>Autres domaines redirigés : '+S.domains.slice(1).map(function(d){return esc(d.name+d.tld)}).join(', '):'')+'<br>Reste à relier votre compte de paiement (CMI, PayPal ou virement) dans les réglages de la boutique.</div>':'')+'</div>';
+    }
+    h+='<div class="card"><h2>Aller plus loin avec Claude</h2><p class="hint">Emplacement réservé : partenariat avec Claude à confirmer. L\'agent de lancement s\'appuie sur l\'IA et utilise votre portefeuille AYLAL.</p></div>'+foot(8);
+    m.innerHTML=h;bindFoot(m);
+    var r=$('#rech');if(r)r.addEventListener('click',openWallet);
+    var g=$('#go');if(g)g.addEventListener('click',function(){
+      S.wallet-=t.total;S.launch={i:0,finished:false};render();
+      var iv=setInterval(function(){
+        S.launch.i++;if(S.launch.i>=TASKS.length){S.launch.finished=true;clearInterval(iv)}
+        if(S.view==='path'&&S.step===8){r8($('#main'));renderSteps()}
+      },900);
+    });
+  }
+
+  /* ---------- portefeuille et dialogues ---------- */
+  function openDlg(html){$('#dlgBody').innerHTML=html;var d=$('#dlg');try{d.showModal()}catch(e){d.setAttribute('open','')}}
+  function closeDlg(){var d=$('#dlg');try{d.close()}catch(e){d.removeAttribute('open')}}
+  $('#dlg').addEventListener('click',function(e){if(e.target===this)closeDlg()});
+  function openWallet(){
+    var amt=1000,meth='virement',stage='form',ref='';
+    function draw(){
+      var h='';
+      if(stage==='bank'){
+        h='<h2>Virement bancaire</h2><p class="hint" style="margin-bottom:12px">Effectuez le virement avec la référence ci-dessous. Votre portefeuille est crédité après réception, en général sous 1 à 3 jours ouvrés. La facture pro forma est envoyée à votre adresse e-mail.</p>'+
+        '<div class="list"><div class="rowi"><div class="g"><b>Bénéficiaire</b><span>AYLAL (exemple de démonstration)</span></div></div>'+
+        '<div class="rowi"><div class="g"><b>RIB</b><span>000 000 0000000000000000 00 (exemple)</span></div></div>'+
+        '<div class="rowi"><div class="g"><b>Montant</b><span>'+mad(amt)+'</span></div></div>'+
+        '<div class="rowi"><div class="g"><b>Référence à indiquer</b><span><b>'+ref+'</b></span></div></div></div>'+
+        '<div class="inl" style="margin-top:14px"><button class="btn light" id="wb" type="button">Retour</button><button class="btn" id="wd" type="button">J\'ai effectué le virement</button></div>';
+      }else{
+        var pend=S.pend.length?'<span class="fl">Virements en attente</span><div class="list" style="margin-bottom:14px">'+S.pend.map(function(q,k){return '<div class="rowi"><div class="g"><b>'+q.ref+'</b><span>'+mad(q.amt)+' · En attente de réception</span></div><button class="btn light sm" type="button" data-rc="'+k+'">Simuler la réception (démo)</button></div>'}).join('')+'</div>':'';
+        h='<h2>Recharger le portefeuille</h2>'+pend+'<span class="fl">Montant</span><div class="chips" style="margin-bottom:14px">'+[500,1000,2000,5000,10000].map(function(a){return '<button class="chip" type="button" data-a="'+a+'" aria-pressed="'+(a===amt)+'">'+mad(a)+'</button>'}).join('')+'</div>'+
+        '<span class="fl">Moyen de paiement</span><div class="chips" style="margin-bottom:14px">'+[['virement','Virement bancaire (recommandé)'],['cmi','Carte bancaire (CMI)'],['paypal','PayPal']].map(function(x){return '<button class="chip" type="button" data-m="'+x[0]+'" aria-pressed="'+(x[0]===meth)+'">'+x[1]+'</button>'}).join('')+'</div>'+
+        (meth==='virement'?'<div class="note">Pour les professionnels : une facture pro forma est générée, puis vous effectuez le virement. Le portefeuille est crédité après réception.</div>':'<div class="note">Paiement immédiat : le portefeuille est crédité tout de suite.</div>')+
+        '<div class="inl" style="margin-top:14px"><button class="btn light" id="wc" type="button">Fermer</button><button class="btn" id="wp" type="button">'+(meth==='virement'?'Générer la facture pro forma':'Payer '+mad(amt))+'</button></div><p class="demo">Démonstration : aucun paiement réel n\'est effectué.</p>';
+      }
+      openDlg(h);
+      var q=function(x){return document.querySelector('#dlgBody '+x)};
+      if(q('#wc'))q('#wc').addEventListener('click',closeDlg);
+      if(q('#wb'))q('#wb').addEventListener('click',function(){stage='form';draw()});
+      if(q('#wd'))q('#wd').addEventListener('click',function(){S.pend.push({ref:ref,amt:amt});closeDlg();toast('Demande enregistrée : crédit après réception du virement.')});
+      document.querySelectorAll('#dlgBody [data-a]').forEach(function(b){b.addEventListener('click',function(){amt=+b.getAttribute('data-a');draw()})});
+      document.querySelectorAll('#dlgBody [data-m]').forEach(function(b){b.addEventListener('click',function(){meth=b.getAttribute('data-m');draw()})});
+      document.querySelectorAll('#dlgBody [data-rc]').forEach(function(b){b.addEventListener('click',function(){var d=S.pend.splice(+b.getAttribute('data-rc'),1)[0];S.wallet+=d.amt;closeDlg();toast('Démo : virement reçu, '+mad(d.amt)+' ajoutés au portefeuille');render()})});
+      if(q('#wp'))q('#wp').addEventListener('click',function(){
+        if(meth==='virement'){ref='AYL-'+(Math.floor(Math.random()*90000)+10000);stage='bank';draw();return}
+        closeDlg();S.wallet+=amt;toast('Démo : '+mad(amt)+' ajoutés au portefeuille');render();
+      });
+    }
+    draw();
+  }
+
+  $('#walletBtn').addEventListener('click',openWallet);
+  $('#vPath').addEventListener('click',function(){S.view='path';render();window.scrollTo(0,0)});
+  $('#vMan').addEventListener('click',function(){S.view='man';render();window.scrollTo(0,0)});
+
+  /* état de départ : un exemple complet à l'ouverture */
+  S.sel=[1,4,6,9];S.domains=[{name:'ateliernour',tld:'.com',price:120},{name:'ateliernour',tld:'.ma',price:250}];
+  render();
+  addUserLogo(DEMO_LOGO,true).then(function(){render()}).catch(function(){});
+})();
+</script>
+<script>
+/* ===== i18n FR / EN / AR (prototype) : traduit le DOM à partir du français d'origine ===== */
+(function(){
+  var D={
+  /* en-tête */
+  'Studio de marque':['Brand Studio','استوديو العلامة'],
+  'Parcours':['Journey','المسار'],
+  'Nos mannequins':['Our models','عارضونا'],
+  'Portefeuille':['Wallet','المحفظة'],
+  'Langue':['Language','اللغة'],
+  'Votre parcours':['Your journey','مسارك'],
+  'Étapes du parcours':['Journey steps','مراحل المسار'],
+  /* étapes */
+  'Nom et domaine':['Name and domain','الاسم والنطاق'],
+  'Enregistrer la marque':['Register the trademark','تسجيل العلامة'],
+  'Logo et déclinaisons':['Logo and variants','الشعار ونسخه'],
+  'Choisir les produits':['Choose products','اختيار المنتجات'],
+  'Visualiser':['Preview','المعاينة'],
+  'Choisir le thème':['Choose a theme','اختيار القالب'],
+  'Hébergement':['Hosting','الاستضافة'],
+  'Lancer la boutique':['Launch the store','إطلاق المتجر'],
+  'Précédent':['Back','السابق'],
+  'Continuer':['Continue','متابعة'],
+  /* étape 1 */
+  'Nommer sa marque et réserver ses domaines':['Name your brand and reserve your domains','سمِّ علامتك واحجز نطاقاتك'],
+  'Vérifiez la disponibilité de votre nom et réservez un ou plusieurs domaines. La réservation se fait ici, sans quitter le site.':['Check that your name is available and reserve one or more domains. Booking is done here, without leaving the site.','تحقق من توفر اسمك واحجز نطاقاً أو أكثر. يتم الحجز هنا دون مغادرة الموقع.'],
+  'Nom de votre marque':['Your brand name','اسم علامتك'],
+  'Vérifier':['Check','تحقق'],
+  'Dans l\'adresse du site : lettres et chiffres, sans accents ni espaces.':['In the site address: letters and digits, no accents or spaces.','في عنوان الموقع: أحرف وأرقام، بدون تشكيل أو مسافات.'],
+  'Domaine principal : affiche votre boutique':['Main domain: shows your store','النطاق الرئيسي: يعرض متجرك'],
+  'Principal':['Main','رئيسي'],
+  'Retirer':['Remove','إزالة'],
+  'Définir comme principal':['Set as main','تعيين كرئيسي'],
+  'Total :':['Total:','المجموع:'],
+  'par an. Vous pouvez en choisir plusieurs : le premier est le principal, les autres redirigent vers lui.':['per year. You can choose several: the first is the main one, the others redirect to it.','في السنة. يمكنك اختيار عدة نطاقات: الأول هو الرئيسي والبقية تحوّل إليه.'],
+  'Disponible partout':['Available everywhere','متاح في كل مكان'],
+  'Disponible':['Available','متاح'],
+  'Déjà pris':['Already taken','محجوز مسبقاً'],
+  'Choisir':['Choose','اختيار'],
+  'Choisi ✓':['Chosen ✓','تم الاختيار ✓'],
+  'Un contact administratif marocain est requis':['A Moroccan administrative contact is required','يلزم جهة اتصال إدارية مغربية'],
+  'Démonstration : en production, la disponibilité est vérifiée en temps réel auprès du registrar. Prix indicatifs.':['Demo: in production, availability is checked in real time with the registrar. Indicative prices.','عرض تجريبي: في الإنتاج يتم التحقق من التوفر فورياً لدى مسجّل النطاقات. الأسعار إرشادية.'],
+  'Variantes possibles':['Possible variants','بدائل ممكنة'],
+  /* étape 2 */
+  'Enregistrer sa marque à l\'OMPIC':['Register your trademark at OMPIC','تسجيل علامتك لدى المكتب المغربي للملكية الصناعية (OMPIC)'],
+  'Protégez votre nom et votre logo. Le site de l\'OMPIC s\'ouvre dans un nouvel onglet : votre parcours reste ici.':['Protect your name and logo. The OMPIC site opens in a new tab: your journey stays here.','احمِ اسمك وشعارك. يفتح موقع OMPIC في تبويب جديد ويبقى مسارك هنا.'],
+  '1. Recherche d\'antériorité':['1. Prior-rights search','1. البحث عن السوابق'],
+  'Ouvrir DirectInfo (OMPIC) dans un nouvel onglet':['Open DirectInfo (OMPIC) in a new tab','فتح DirectInfo (OMPIC) في تبويب جديد'],
+  'J\'ai fait ma recherche':['I have done my search','أجريت بحثي'],
+  '✓ J\'ai fait ma recherche':['✓ I have done my search','✓ أجريت بحثي'],
+  '2. Classes à protéger':['2. Classes to protect','2. الفئات المراد حمايتها'],
+  'Classe 25 · Vêtements':['Class 25 · Clothing','الفئة 25 · الملابس'],
+  'Classe 35 · Vente et commerce':['Class 35 · Retail and trade','الفئة 35 · البيع والتجارة'],
+  'Les classes proviennent de la classification de Nice. Un conseil en propriété industrielle peut confirmer votre choix.':['Classes come from the Nice classification. An industrial property attorney can confirm your choice.','الفئات مأخوذة من تصنيف نيس. يمكن لمستشار في الملكية الصناعية تأكيد اختيارك.'],
+  '3. Suivi du dépôt':['3. Filing follow-up','3. متابعة الإيداع'],
+  'Pas encore déposé':['Not filed yet','لم يتم الإيداع بعد'],
+  'Dépôt effectué':['Filing done','تم الإيداع'],
+  'Marque enregistrée':['Trademark registered','العلامة مسجلة'],
+  'Un logo généré par IA n\'est pas garanti unique. Lancez la recherche d\'antériorité avant de le déposer.':['An AI-generated logo is not guaranteed to be unique. Run the prior-rights search before filing it.','لا يُضمن أن يكون الشعار المولَّد بالذكاء الاصطناعي فريداً. أجرِ البحث عن السوابق قبل إيداعه.'],
+  /* étape 3 */
+  'Votre logo et ses déclinaisons':['Your logo and its variants','شعارك ونسخه'],
+  'Déposez votre logo : nous préparons ses déclinaisons pour vos produits et votre boutique.':['Upload your logo: we prepare its variants for your products and your store.','ارفع شعارك: نُعدّ نسخه لمنتجاتك ومتجرك.'],
+  'J\'ai déjà un logo':['I already have a logo','لدي شعار'],
+  'Je n\'ai pas de logo : le créer avec l\'IA':['I have no logo: create one with AI','ليس لدي شعار: إنشاؤه بالذكاء الاصطناعي'],
+  'Déposez votre logo':['Upload your logo','ارفع شعارك'],
+  'Déposez votre logo ici':['Drop your logo here','أسقط شعارك هنا'],
+  'PNG ou SVG à fond transparent conseillé. Un JPG est accepté : son fond blanc est supprimé automatiquement.':['A PNG or SVG with a transparent background is recommended. A JPG is accepted: its white background is removed automatically.','يُفضّل PNG أو SVG بخلفية شفافة. يُقبل JPG وتُزال خلفيته البيضاء تلقائياً.'],
+  'Logo d\'exemple chargé : remplacez-le par le vôtre.':['Sample logo loaded: replace it with yours.','تم تحميل شعار تجريبي: استبدله بشعارك.'],
+  'Format non pris en charge. Utilisez PNG, SVG ou JPG.':['Unsupported format. Use PNG, SVG or JPG.','صيغة غير مدعومة. استخدم PNG أو SVG أو JPG.'],
+  'Fichier trop lourd (15 Mo maximum).':['File too large (15 MB maximum).','الملف كبير جداً (15 ميغابايت كحد أقصى).'],
+  'JPG converti : fond blanc supprimé automatiquement. Un PNG transparent donne un résultat plus net.':['JPG converted: white background removed automatically. A transparent PNG gives a sharper result.','تم تحويل JPG وإزالة الخلفية البيضاء تلقائياً. يعطي PNG الشفاف نتيجة أوضح.'],
+  'Déclinaisons de votre logo':['Variants of your logo','نسخ شعارك'],
+  'Préparées instantanément pour vos produits et votre boutique. Touchez « Utiliser » pour choisir celle qui sera posée sur les vêtements. Les versions 1 couleur conviennent aux logos sans grand aplat plein.':['Prepared instantly for your products and store. Tap “Use” to pick the one that will go on the garments. One-colour versions suit logos without large solid areas.','تُحضَّر فوراً لمنتجاتك ومتجرك. اضغط «استخدام» لاختيار النسخة التي توضع على الملابس. النسخ بلون واحد تناسب الشعارات الخالية من المساحات الممتلئة الكبيرة.'],
+  'Original':['Original','الأصلي'],
+  'Noir':['Black','أسود'],
+  'Blanc':['White','أبيض'],
+  'Couleur de marque':['Brand colour','لون العلامة'],
+  'Pastille':['Badge','شارة دائرية'],
+  'Carré':['Square','مربع'],
+  'Utiliser':['Use','استخدام'],
+  'Utilisé ✓':['In use ✓','مستخدم ✓'],
+  'Déclinaisons par IA':['AI variants','نسخ بالذكاء الاصطناعي'],
+  'Icône seule':['Icon only','الأيقونة فقط'],
+  'Version horizontale':['Horizontal version','نسخة أفقية'],
+  'Broderie simplifiée':['Simplified embroidery','تطريز مبسّط'],
+  'Démonstration : ces trois versions sont simulées. En production, Nano Banana redessine le logo à partir du vôtre. Les 3 premières générations IA sont offertes.':['Demo: these three versions are simulated. In production, Nano Banana redraws the logo from yours. The first 3 AI generations are free.','عرض تجريبي: هذه النسخ الثلاث محاكاة. في الإنتاج يعيد Nano Banana رسم الشعار انطلاقاً من شعارك. أول 3 عمليات توليد بالذكاء الاصطناعي مجانية.'],
+  'Votre demande':['Your request','طلبك'],
+  'Univers vestimentaire':['Clothing universe','عالم الملابس'],
+  'Style du logo':['Logo style','نمط الشعار'],
+  'Symbole':['Symbol','الرمز'],
+  'Ambiance':['Mood','الأجواء'],
+  'Couleur principale':['Main colour','اللون الرئيسي'],
+  'Couleur secondaire':['Secondary colour','اللون الثانوي'],
+  'Un détail à ajouter (facultatif)':['A detail to add (optional)','تفصيل إضافي (اختياري)'],
+  'ex. un motif inspiré du zellige':['e.g. a pattern inspired by zellige','مثلاً: زخرفة مستوحاة من الزليج'],
+  'Streetwear':['Streetwear','ستريت وير'],'Sportswear':['Sportswear','ملابس رياضية'],'Casual':['Casual','كاجوال'],'Élégant':['Elegant','أنيق'],'Enfant':['Kids','أطفال'],'Club et équipe':['Club and team','نوادٍ وفرق'],
+  'Monogramme':['Monogram','حرف مركّب'],'Emblème':['Emblem','شعار رمزي'],'Minimaliste':['Minimalist','بسيط'],'Typographique':['Typographic','طباعي'],'Géométrique':['Geometric','هندسي'],
+  'Initiale':['Initial','الحرف الأول'],'Soleil':['Sun','شمس'],'Montagne':['Mountain','جبل'],'Arche':['Arch','قوس'],'Étoile':['Star','نجمة'],'Couronne':['Crown','تاج'],
+  'Urbain':['Urban','حضري'],'Premium':['Premium','فاخر'],'Sportif':['Sporty','رياضي'],'Artisanal':['Artisanal','حِرَفي'],
+  'Pour une étiquette tissée ou une broderie : 2 couleurs, des traits épais, un fond transparent. L\'assistant l\'applique pour vous.':['For a woven label or embroidery: 2 colours, thick lines, a transparent background. The assistant applies this for you.','للبطاقة المنسوجة أو التطريز: لونان وخطوط سميكة وخلفية شفافة. يطبّق المساعد ذلك نيابةً عنك.'],
+  'Voir la demande envoyée à l\'IA':['See the request sent to the AI','عرض الطلب المرسل إلى الذكاء الاصطناعي'],
+  'Génération en cours…':['Generating…','جارٍ التوليد…'],
+  'Générer une proposition · 5 MAD':['Generate a proposal · 5 MAD','توليد اقتراح · 5 MAD'],
+  'Aperçu de démonstration : en production, l\'image est générée par Nano Banana. Les 3 premières générations sont offertes.':['Demo preview: in production, the image is generated by Nano Banana. The first 3 generations are free.','معاينة تجريبية: في الإنتاج تُولَّد الصورة بواسطة Nano Banana. أول 3 عمليات توليد مجانية.'],
+  'Aucune proposition pour l\'instant. Touchez « Générer ».':['No proposal yet. Tap “Generate”.','لا يوجد اقتراح بعد. اضغط «توليد».'],
+  /* étape 4 */
+  'Depuis le catalogue AYLAL. Cherchez par nom, par style ou par genre, comme vous le diriez : « polo femme premium ».':['From the AYLAL catalogue. Search by name, style or gender, the way you would say it: “premium women polo”.','من كتالوج AYLAL. ابحث بالاسم أو النمط أو الجنس كما تقولها: «بولو نسائي فاخر».'],
+  'Recherche':['Search','بحث'],
+  'ex. hoodie streetwear, maillot sport homme…':['e.g. streetwear hoodie, men sports jersey…','مثلاً: هودي ستريت وير، قميص رياضي رجالي…'],
+  'homme':['men','رجال'],'femme':['women','نساء'],'enfant':['kids','أطفال'],'streetwear':['streetwear','ستريت وير'],'sport':['sport','رياضة'],'premium':['premium','فاخر'],'sublimation':['sublimation','تسامي'],'unisexe':['unisex','للجنسين'],
+  'Marquage':['Marking','وسم'],'Sublimation':['Sublimation','تسامي'],
+  'Dès 200 pièces':['From 200 pieces','ابتداءً من 200 قطعة'],'Dès 10 pièces':['From 10 pieces','ابتداءً من 10 قطع'],
+  'Quantité à définir':['Quantity to be defined','الكمية قيد التحديد'],
+  'Sélectionné ✓':['Selected ✓','تم الاختيار ✓'],
+  'Ajouter':['Add','إضافة'],
+  'T-shirt maille fine':['Fine-knit T-shirt','تيشيرت محبوك ناعم'],'T-shirt oversize':['Oversize T-shirt','تيشيرت واسع'],'T-shirt enfant':['Kids T-shirt','تيشيرت أطفال'],'Polo piqué':['Piqué polo','بولو بيكيه'],'Polo coupe ajustée':['Slim-fit polo','بولو بقصة ضيقة'],'Hoodie molleton':['Fleece hoodie','هودي صوف فليس'],'Sweat col rond':['Crew-neck sweatshirt','سويت بياقة دائرية'],'Jogging molleton':['Fleece joggers','سروال جوغينغ فليس'],'Maillot sublimation':['Sublimation jersey','قميص رياضي بالتسامي'],'Maillot femme sublimation':['Women sublimation jersey','قميص رياضي نسائي بالتسامي'],'Short sublimation':['Sublimation shorts','شورت بالتسامي'],'Veste coupe-vent':['Windbreaker jacket','سترة واقية من الرياح'],
+  'Les images sont illustratives : elles seront remplacées par les photos du catalogue.':['Images are illustrative: they will be replaced by the catalogue photos.','الصور توضيحية: ستُستبدل بصور الكتالوج.'],
+  /* étape 5 */
+  'Visualiser sa marque sur les produits':['See your brand on the products','شاهد علامتك على المنتجات'],
+  'Posez votre logo ou votre design sur vos produits, avec les mannequins AYLAL.':['Place your logo or design on your products, with AYLAL models.','ضع شعارك أو تصميمك على منتجاتك مع عارضي AYLAL.'],
+  'Gabarit à plat':['Flat template','قالب مسطّح'],'Sur mannequin':['On model','على العارض'],
+  'Devant':['Front','أمام'],'Dos':['Back','خلف'],'Manche gauche':['Left sleeve','الكم الأيسر'],'Manche droite':['Right sleeve','الكم الأيمن'],
+  'Vérifiez les raccords du motif aux coutures.':['Check how the pattern matches at the seams.','تحقق من تطابق الزخرفة عند الخياطة.'],
+  'Mannequin':['Model','العارض'],
+  'Vue de face. Dos et manches : bientôt. Silhouettes illustratives, remplacées par vos mannequins générés.':['Front view. Back and sleeves: coming soon. Illustrative silhouettes, replaced by your generated models.','عرض أمامي. الخلف والأكمام: قريباً. صور ظلّية توضيحية ستحل محلها عارضاتك المولَّدة.'],
+  'Couleur':['Colour','اللون'],'Votre logo':['Your logo','شعارك'],
+  'Déposez un autre logo':['Upload another logo','ارفع شعاراً آخر'],
+  'PNG ou SVG transparent. Un JPG est converti : son fond blanc est supprimé.':['Transparent PNG or SVG. A JPG is converted: its white background is removed.','PNG أو SVG شفاف. يُحوَّل JPG وتُزال خلفيته البيضاء.'],
+  'Emplacement':['Placement','الموضع'],'Centre poitrine':['Chest centre','وسط الصدر'],'Cœur':['Heart','جهة القلب'],
+  'Taille':['Size','الحجم'],'Rotation':['Rotation','التدوير'],
+  'Faites glisser le logo directement sur le vêtement. Source : logo choisi à l\'étape 3.':['Drag the logo directly on the garment. Source: logo chosen in step 3.','اسحب الشعار مباشرة على القطعة. المصدر: الشعار المختار في الخطوة 3.'],
+  'Enregistrer cette simulation':['Save this simulation','حفظ هذه المحاكاة'],
+  'Aperçu du vêtement sur mannequin, vue de face':['Garment preview on a model, front view','معاينة القطعة على العارض، عرض أمامي'],
+  'Gabarit à plat : devant, dos et manches':['Flat template: front, back and sleeves','قالب مسطّح: أمام وخلف وأكمام'],
+  'Marine':['Navy','كحلي'],'Bleu roi':['Royal blue','أزرق ملكي'],'Vert bouteille':['Bottle green','أخضر زجاجي'],'Rouge brique':['Brick red','أحمر آجري'],'Sable':['Sand','رملي'],'Gris chiné':['Heather grey','رمادي مرقّط'],
+  /* étape 6 */
+  'Choisir le thème de la boutique':['Choose the store theme','اختر قالب المتجر'],
+  'Des thèmes WooCommerce créés par AYLAL, aux couleurs de votre marque. Vous les achetez ici, sans quitter le site.':['WooCommerce themes created by AYLAL, in your brand colours. You buy them here, without leaving the site.','قوالب WooCommerce من تصميم AYLAL بألوان علامتك. تشتريها هنا دون مغادرة الموقع.'],
+  'Adapter les couleurs à mon logo':['Adapt colours to my logo','مواءمة الألوان مع شعاري'],
+  'Boutique':['Shop','المتجر'],'Nouveautés':['New arrivals','وصل حديثاً'],'Contact':['Contact','اتصل بنا'],
+  'Des vêtements pensés au Maroc.':['Clothing designed in Morocco.','ملابس مصمّمة في المغرب.'],
+  'Découvrir':['Discover','اكتشف'],
+  'Médina':['Medina','المدينة'],'Atlas Street':['Atlas Street','أطلس ستريت'],'Zellige':['Zellige','زليج'],'Souk Minimal':['Souk Minimal','سوق مينيمال'],
+  'Artisanal et chaleureux':['Artisanal and warm','حِرَفي ودافئ'],'Streetwear, fond sombre':['Streetwear, dark background','ستريت وير بخلفية داكنة'],'Géométrique, bleu et blanc':['Geometric, blue and white','هندسي بالأزرق والأبيض'],'Épuré, photos en vedette':['Clean, photos up front','نقي، الصور في الواجهة'],
+  'Aperçu':['Preview','معاينة'],
+  'Aperçus aux couleurs de votre marque. Prix d\'exemple, paiement unique, mises à jour incluses.':['Previews in your brand colours. Sample prices, one-time payment, updates included.','معاينات بألوان علامتك. أسعار توضيحية، دفعة واحدة، التحديثات مشمولة.'],
+  /* étape 7 */
+  'Choisir l\'hébergement':['Choose hosting','اختر الاستضافة'],
+  'Votre boutique est hébergée et mise en route par AYLAL. Vous payez ici, depuis votre portefeuille.':['Your store is hosted and set up by AYLAL. You pay here, from your wallet.','تتم استضافة متجرك وتشغيله من طرف AYLAL. تدفع هنا من محفظتك.'],
+  'Démarrage':['Starter','البداية'],
+  '/ mois':['/ month','/ شهر'],
+  '✓ 1 boutique WooCommerce':['✓ 1 WooCommerce store','✓ متجر WooCommerce واحد'],
+  '✓ Jusqu\'à 100 produits':['✓ Up to 100 products','✓ حتى 100 منتج'],
+  '✓ Certificat SSL et sauvegardes':['✓ SSL certificate and backups','✓ شهادة SSL ونسخ احتياطية'],
+  '✓ Jusqu\'à 1 000 produits':['✓ Up to 1,000 products','✓ حتى 1000 منتج'],
+  '✓ Sauvegardes quotidiennes':['✓ Daily backups','✓ نسخ احتياطية يومية'],
+  '✓ Adresses e-mail professionnelles':['✓ Professional email addresses','✓ عناوين بريد إلكتروني مهنية'],
+  '✓ Produits illimités':['✓ Unlimited products','✓ منتجات غير محدودة'],
+  '✓ Performances renforcées':['✓ Boosted performance','✓ أداء معزَّز'],
+  '✓ Assistance prioritaire':['✓ Priority support','✓ دعم ذو أولوية'],
+  'WordPress, WooCommerce, certificat SSL et sauvegardes sont installés pour vous. Prix d\'exemple.':['WordPress, WooCommerce, SSL certificate and backups are installed for you. Sample prices.','يتم تثبيت WordPress وWooCommerce وشهادة SSL والنسخ الاحتياطية لك. أسعار توضيحية.'],
+  /* étape 8 */
+  'L\'agent IA relie tout ce que vous avez validé et met votre boutique en ligne.':['The AI agent connects everything you validated and puts your store online.','يربط الوكيل الذكي كل ما اعتمدته ويطلق متجرك على الإنترنت.'],
+  'Votre projet':['Your project','مشروعك'],
+  'Marque':['Brand','العلامة'],'Domaines':['Domains','النطاقات'],'Marque déposée':['Trademark filed','العلامة المودعة'],'Logo':['Logo','الشعار'],'Produits':['Products','المنتجات'],'Simulations':['Simulations','المحاكاة'],'Thème':['Theme','القالب'],
+  'Prêt':['Ready','جاهز'],'À faire':['To do','للإنجاز'],'À choisir':['To choose','للاختيار'],'À ajouter':['To add','للإضافة'],
+  'Recherche faite':['Search done','تم البحث'],'À faire (recommandé)':['To do (recommended)','للإنجاز (موصى به)'],
+  'Paiement':['Payment','الدفع'],'Total':['Total','المجموع'],
+  'Recharger le portefeuille':['Top up the wallet','شحن المحفظة'],
+  'Lancer ma boutique avec l\'agent IA':['Launch my store with the AI agent','إطلاق متجري مع الوكيل الذكي'],
+  'Aller plus loin avec Claude':['Go further with Claude','اذهب أبعد مع Claude'],
+  'Emplacement réservé : partenariat avec Claude à confirmer. L\'agent de lancement s\'appuie sur l\'IA et utilise votre portefeuille AYLAL.':['Reserved slot: partnership with Claude to be confirmed. The launch agent relies on AI and uses your AYLAL wallet.','مساحة محجوزة: الشراكة مع Claude قيد التأكيد. يعتمد وكيل الإطلاق على الذكاء الاصطناعي ويستخدم محفظة AYLAL الخاصة بك.'],
+  'Votre boutique est en ligne (démo)':['Your store is online (demo)','متجرك على الإنترنت (تجريبي)'],
+  'L\'agent IA travaille…':['The AI agent is working…','الوكيل الذكي يعمل…'],
+  'Réserver les noms de domaine et configurer les redirections':['Reserve the domain names and set up redirects','حجز أسماء النطاقات وإعداد التحويلات'],
+  'Créer l\'hébergement':['Create the hosting','إنشاء الاستضافة'],
+  'Installer WordPress et WooCommerce':['Install WordPress and WooCommerce','تثبيت WordPress وWooCommerce'],
+  'Installer le thème, appliquer logo et couleurs':['Install the theme, apply logo and colours','تثبيت القالب وتطبيق الشعار والألوان'],
+  'Importer les produits choisis':['Import the chosen products','استيراد المنتجات المختارة'],
+  'Générer les visuels sur mannequins':['Generate model visuals','توليد الصور على العارضين'],
+  'Rédiger les pages (À propos, CGV, fiches produits)':['Write the pages (About, Terms, product sheets)','كتابة الصفحات (من نحن، الشروط، بطاقات المنتجات)'],
+  'Relier les moyens de paiement':['Connect payment methods','ربط وسائل الدفع'],
+  'Tester et mettre en ligne':['Test and go live','الاختبار والنشر'],
+  'Adresse de la boutique :':['Store address:','عنوان المتجر:'],
+  'Reste à relier votre compte de paiement (CMI, PayPal ou virement) dans les réglages de la boutique.':['You still need to connect your payment account (CMI, PayPal or bank transfer) in the store settings.','يبقى ربط حساب الدفع (CMI أو PayPal أو التحويل البنكي) في إعدادات المتجر.'],
+  /* mannequins */
+  'Bibliothèque':['Library','المكتبة'],
+  'Des mannequins réalistes, générés par IA : aucune personne réelle, donc aucun contrat de cession individuel à gérer. Choisissez-en un pour votre simulation.':['Realistic models generated by AI: no real person, so no individual rights contract to manage. Pick one for your simulation.','عارضون واقعيون مولَّدون بالذكاء الاصطناعي: لا أشخاص حقيقيون، وبالتالي لا عقود تنازل فردية. اختر واحداً لمحاكاتك.'],
+  'Homme':['Man','رجل'],'Femme':['Woman','امرأة'],
+  'Athlétique':['Athletic','رياضي البنية'],'Standard':['Standard','عادي'],'Élancée':['Slender','نحيلة القوام'],'Carrure large':['Broad build','بنية عريضة'],'Courbes':['Curvy','ممتلئة القوام'],
+  'Face':['Front','أمام'],'Dos · bientôt':['Back · soon','خلف · قريباً'],'3/4 · bientôt':['3/4 · soon','ثلاثة أرباع · قريباً'],
+  'Utiliser dans le simulateur':['Use in the simulator','استخدام في المحاكي'],
+  'Comment ils sont créés':['How they are made','كيف يتم إنشاؤهم'],
+  'Génération par Nano Banana':['Generated with Nano Banana','توليد بواسطة Nano Banana'],
+  'Chaque mannequin part d\'une image de référence pour garder le même visage et la même morphologie.':['Each model starts from a reference image to keep the same face and body shape.','ينطلق كل عارض من صورة مرجعية للحفاظ على الوجه والبنية نفسيهما.'],
+  'À valider avant la mise en ligne':['To validate before launch','للتحقق قبل النشر'],
+  'La cohérence d\'une pose à l\'autre et les conditions d\'usage commercial du fournisseur sont à tester.':['Consistency from one pose to another and the provider\'s commercial-use terms need testing.','يجب اختبار الاتساق بين الوضعيات وشروط الاستخدام التجاري لدى المزوّد.'],
+  'Silhouettes illustratives : les mannequins réels générés les remplaceront.':['Illustrative silhouettes: the real generated models will replace them.','صور ظلّية توضيحية: سيحل محلها العارضون المولَّدون الحقيقيون.'],
+  'Silhouette illustrative de mannequin':['Illustrative model silhouette','صورة ظلّية توضيحية لعارض'],
+  /* portefeuille */
+  'Virements en attente':['Pending transfers','تحويلات قيد الانتظار'],
+  'Simuler la réception (démo)':['Simulate receipt (demo)','محاكاة الاستلام (تجريبي)'],
+  'Montant':['Amount','المبلغ'],
+  'Moyen de paiement':['Payment method','وسيلة الدفع'],
+  'Virement bancaire (recommandé)':['Bank transfer (recommended)','تحويل بنكي (موصى به)'],
+  'Carte bancaire (CMI)':['Bank card (CMI)','بطاقة بنكية (CMI)'],
+  'PayPal':['PayPal','PayPal'],
+  'Pour les professionnels : une facture pro forma est générée, puis vous effectuez le virement. Le portefeuille est crédité après réception.':['For businesses: a pro forma invoice is generated, then you make the transfer. The wallet is credited after receipt.','للمهنيين: تُنشأ فاتورة أولية ثم تُجري التحويل. تُشحن المحفظة بعد الاستلام.'],
+  'Paiement immédiat : le portefeuille est crédité tout de suite.':['Instant payment: the wallet is credited right away.','دفع فوري: تُشحن المحفظة مباشرة.'],
+  'Fermer':['Close','إغلاق'],
+  'Générer la facture pro forma':['Generate the pro forma invoice','إنشاء الفاتورة الأولية'],
+  'Démonstration : aucun paiement réel n\'est effectué.':['Demo: no real payment is made.','عرض تجريبي: لا يتم أي دفع فعلي.'],
+  'Virement bancaire':['Bank transfer','تحويل بنكي'],
+  'Effectuez le virement avec la référence ci-dessous. Votre portefeuille est crédité après réception, en général sous 1 à 3 jours ouvrés. La facture pro forma est envoyée à votre adresse e-mail.':['Make the transfer with the reference below. Your wallet is credited after receipt, usually within 1 to 3 business days. The pro forma invoice is sent to your email address.','أجرِ التحويل بالمرجع أدناه. تُشحن محفظتك بعد الاستلام، عادةً خلال 1 إلى 3 أيام عمل. تُرسل الفاتورة الأولية إلى بريدك الإلكتروني.'],
+  'Bénéficiaire':['Beneficiary','المستفيد'],
+  'AYLAL (exemple de démonstration)':['AYLAL (demo example)','AYLAL (مثال تجريبي)'],
+  'RIB':['Bank details (RIB)','الهوية البنكية (RIB)'],
+  '000 000 0000000000000000 00 (exemple)':['000 000 0000000000000000 00 (example)','000 000 0000000000000000 00 (مثال)'],
+  'Référence à indiquer':['Reference to quote','المرجع الواجب ذكره'],
+  'Retour':['Back','رجوع'],
+  'J\'ai effectué le virement':['I have made the transfer','أجريت التحويل'],
+  /* toasts */
+  'Demande enregistrée : crédit après réception du virement.':['Request recorded: credited after the transfer is received.','تم تسجيل الطلب: سيتم الشحن بعد استلام التحويل.'],
+  'Mannequin sélectionné pour le simulateur':['Model selected for the simulator','تم اختيار العارض للمحاكي'],
+  'Portefeuille insuffisant : rechargez pour continuer.':['Insufficient wallet balance: top up to continue.','رصيد المحفظة غير كافٍ: اشحنها للمتابعة.'],
+  'Simulation enregistrée':['Simulation saved','تم حفظ المحاكاة'],
+  'domaine (étape 1)':['domain (step 1)','النطاق (الخطوة 1)'],'logo (étape 3)':['logo (step 3)','الشعار (الخطوة 3)'],'produits (étape 4)':['products (step 4)','المنتجات (الخطوة 4)'],'thème (étape 6)':['theme (step 6)','القالب (الخطوة 6)'],'hébergement (étape 7)':['hosting (step 7)','الاستضافة (الخطوة 7)']
+  };
+  /* motifs dynamiques */
+  var P=[
+    [/^Pour les versions qui demandent de redessiner votre logo : adaptées à l'étiquette, à la broderie ou à un format horizontal\. Coût : (.+) chacune\.$/,function(c){var m=/^Offerte \((\d+) restantes?\)$/.exec(c),e=m?'free ('+m[1]+' left)':c,a=m?'مجاناً (المتبقي '+m[1]+')':c.replace(' MAD',' د.م.');return['For versions that require redrawing your logo: adapted to the label, embroidery or a horizontal format. Cost: '+e+' each.','للنسخ التي تتطلب إعادة رسم شعارك: مكيَّفة للبطاقة أو التطريز أو الشكل الأفقي. التكلفة: '+a+' لكل نسخة.']}],
+    [/^Collection (.+)$/,function(n){return['Collection '+n,'مجموعة '+n]}],
+    [/^Démo : virement reçu, (.+) ajoutés au portefeuille$/,function(n){return['Demo: transfer received, '+n+' added to the wallet','تجريبي: تم استلام التحويل وإضافة '+n+' إلى المحفظة']}],
+    [/^Démo : (.+) ajoutés au portefeuille$/,function(n){return['Demo: '+n+' added to the wallet','تجريبي: تمت إضافة '+n+' إلى المحفظة']}],
+    [/^Étape (\d+) sur 8$/,function(n){return['Step '+n+' of 8','الخطوة '+n+' من 8']}],
+    [/^Vos domaines \((\d+)\)$/,function(n){return['Your domains ('+n+')','نطاقاتك ('+n+')']}],
+    [/^Domaines pour « (.*) »$/,function(n){return['Domains for “'+n+'”','نطاقات لـ «'+n+'»']}],
+    [/^Redirige vers (.*)$/,function(n){return['Redirects to '+n,'يحوّل إلى '+n]}],
+    [/^Vérifiez qu'aucune marque proche n'existe déjà pour « (.*) »\.$/,function(n){return['Check that no similar trademark already exists for “'+n+'”.','تحقق من عدم وجود علامة مشابهة لـ «'+n+'».']}],
+    [/^Retirer (.*)$/,function(n){return['Remove '+n,'إزالة '+n]}],
+    [/^Vos propositions \((\d+)\)$/,function(n){return['Your proposals ('+n+')','اقتراحاتك ('+n+')']}],
+    [/^Offerte \((\d+) restantes?\)$/,function(n){return[ 'Free ('+n+' left)','مجانية (المتبقي '+n+')']}],
+    [/^Générer une proposition · (\d+) gratuites? restantes?$/,function(n){return['Generate a proposal · '+n+' free left','توليد اقتراح · المتبقي '+n+' مجاناً']}],
+    [/^(\d+) produits? · (\d+) sélectionnés?$/,function(a,b){return[a+' products · '+b+' selected',a+' منتجاً · '+b+' محدد']}],
+    [/^(\d+) sélectionnés?$/,function(n){return[n+' selected',n+' محدد']}],
+    [/^(\d+) enregistrées?$/,function(n){return[n+' saved',n+' محفوظة']}],
+    [/^(\d+) simulations? enregistrées? pour le lancement de la boutique\.$/,function(n){return[n+' simulation(s) saved for the store launch.','عدد المحاكاة المحفوظة لإطلاق المتجر: '+n+'.']}],
+    [/^Mannequin (\d+)$/,function(n){return['Model '+n,'العارض '+n]}],
+    [/^Payer (.+)$/,function(n){return['Pay '+n,'دفع '+n]}],
+    [/^Domaine (\S+) \(principal, 1 an\)$/,function(n){return['Domain '+n+' (main, 1 year)','النطاق '+n+' (رئيسي، سنة)']}],
+    [/^Domaine (\S+) \(1 an\)$/,function(n){return['Domain '+n+' (1 year)','النطاق '+n+' (سنة)']}],
+    [/^Hébergement (.+) \(1er mois\)$/,function(n){return['Hosting '+tl(n,1)+' (1st month)','استضافة '+tl(n,2)+' (الشهر الأول)']}],
+    [/^Thème (.+)$/,function(n){return['Theme '+tl(n,1),'قالب '+tl(n,2)]}],
+    [/^Débité de votre portefeuille : (.+) disponible\.$/,function(n){return['Debited from your wallet: '+n+' available.','يُخصم من محفظتك: '+n+' متاح.']}],
+    [/^Il manque (.+?)\. Rechargez par virement bancaire \(recommandé pour les professionnels\), carte bancaire \(CMI\) ou PayPal\.$/,function(n){return[n+' missing. Top up by bank transfer (recommended for businesses), bank card (CMI) or PayPal.','ينقصك '+n+'. اشحن عبر التحويل البنكي (موصى به للمهنيين) أو البطاقة البنكية (CMI) أو PayPal.']}],
+    [/^Pour lancer, il manque : (.+)\.$/,function(n){var a=n.split(', ');return['To launch, missing: '+a.map(function(x){return tl(x,1)}).join(', ')+'.','للإطلاق، ينقص: '+a.map(function(x){return tl(x,2)}).join('، ')+'.']}],
+    [/^(\S+) \+ (\d+) redirigés?$/,function(n,k){return[n+' + '+k+' redirected',n+' + '+k+' محوَّل']}],
+    [/^Autres domaines redirigés : (.+)$/,function(n){return['Other redirected domains: '+n,'نطاقات أخرى محوَّلة: '+n]}],
+  ];
+  /* fragments : composites (valeur + libellé) */
+  var F=[
+    [' MAD',' MAD',' د.م.'],
+    [' / an',' / year',' / سنة'],
+    [' / mois',' / month',' / شهر'],
+    [' · En attente de réception',' · Awaiting receipt',' · بانتظار الاستلام'],
+    [' · Dès ',' · From ',' · ابتداءً من ']
+  ];
+  function tl(x,li){var d=D[x]||D[x.charAt(0).toUpperCase()+x.slice(1)];if(d)return d[li-1];return x}
+  var LANG='fr',li=0,busy=false,mo=null;
+  function tx(s){
+    var d=D[s];if(d)return d[li-1];
+    for(var i=0;i<P.length;i++){var m=P[i][0].exec(s);if(m){return P[i][1].apply(null,m.slice(1))[li-1]}}
+    var out=s,ch=false;
+    for(var k=0;k<F.length;k++){if(out.indexOf(F[k][0])>=0){out=out.split(F[k][0]).join(F[k][li]);ch=true}}
+    return ch?out:null;
+  }
+  function conv(raw){
+    var lead=raw.match(/^\s*/)[0],trail=raw.match(/\s*$/)[0],core=raw.replace(/\s+/g,' ').trim();
+    if(!core)return raw;
+    var t=tx(core);return t==null?raw:lead+t+trail;
+  }
+  var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1};
+  function walk(){
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,list=[];
+    while(n=w.nextNode())list.push(n);
+    list.forEach(function(n){
+      var p=n.parentNode;if(!p||SKIP[p.tagName]||(p.closest&&p.closest('.promptbox,[data-nt]')))return;
+      if(n.__fr===undefined||(n.__tr!==undefined&&n.nodeValue!==n.__tr))n.__fr=n.nodeValue;
+      var v=LANG==='fr'?n.__fr:conv(n.__fr);
+      if(n.nodeValue!==v)n.nodeValue=v;n.__tr=n.nodeValue;
+    });
+    document.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(function(e){
+      ['placeholder','aria-label','title','alt'].forEach(function(a){
+        var cur=e.getAttribute(a);if(cur==null)return;
+        e.__fa=e.__fa||{};e.__ft=e.__ft||{};
+        if(e.__fa[a]===undefined||e.__ft[a]!==cur)e.__fa[a]=cur;
+        var v=LANG==='fr'?e.__fa[a]:conv(e.__fa[a]);
+        if(cur!==v)e.setAttribute(a,v);e.__ft[a]=v;
+      });
+    });
+  }
+  function run(){
+    if(busy)return;busy=true;if(mo)mo.disconnect();
+    try{walk()}catch(e){}
+    busy=false;if(mo)mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']});
+  }
+  var pend=0;
+  function sched(){if(pend)return;pend=1;setTimeout(function(){pend=0;run()},0)}
+  mo=new MutationObserver(sched);
+  window.setLang=function(l){
+    LANG=l;li=l==='en'?1:(l==='ar'?2:0);
+    var h=document.documentElement;h.lang=l;h.dir=l==='ar'?'rtl':'ltr';
+    var s=document.getElementById('langSel');if(s&&s.value!==l)s.value=l;
+    run();
+  };
+  window.__i18nMissing=function(){
+    var o=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,keep=li;li=1;
+    while(n=w.nextNode()){var p=n.parentNode;if(SKIP[p.tagName]||p.closest('.promptbox'))continue;
+      var c=(n.__fr||n.nodeValue).replace(/\s+/g,' ').trim();
+      if(c&&/[A-Za-zÀ-ÿ]{3,}/.test(c)&&tx(c)==null)o.push(c)}
+    li=keep;return o;
+  };
+  var sel=document.getElementById('langSel');
+  if(sel)sel.addEventListener('change',function(){window.setLang(sel.value)});
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']});
+})();
+</script>
+</body>
+</html>

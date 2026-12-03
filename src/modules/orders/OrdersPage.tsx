@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ExternalLink,
@@ -21,6 +21,7 @@ import {
   getCatalogProducts,
   getOrdersByUser,
   importLiveAylalOrdersIntoStudio,
+  inferShapeFromProduct,
   submitLiveAylalWooOrder,
   submitQuoteRequest,
   syncPurchasedProductsFromAylal,
@@ -53,6 +54,7 @@ export function OrdersPage() {
   const [selectedLiveProduct, setSelectedLiveProduct] = useState<LiveAylalProduct | null>(null);
   const [globalNotes, setGlobalNotes] = useState('');
   const [feedback, setFeedback] = useState<{ tone: 'success' | 'error'; msg: string } | null>(null);
+  const quoteFormRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -61,6 +63,9 @@ export function OrdersPage() {
       const qName = query.get('quoteProductName');
       if (qId > 0 && qName) {
         const qImg = query.get('quoteProductImg') || null;
+        if (products.some((p) => p.id === qId)) {
+          setSelectedProdId(qId);
+        }
         setSelectedLiveProduct({
           id: qId,
           name: qName,
@@ -80,8 +85,11 @@ export function OrdersPage() {
         });
         setFeedback({
           tone: 'success',
-          msg: `Produit aylal.com prêt pour demande de devis : ${qName}. Précisez vos quantités puis envoyez la demande.`,
+          msg: `Produit AYLAL sélectionné pour devis : ${qName}. Précisez vos quantités ci-dessous puis envoyez la demande.`,
         });
+        setTimeout(() => {
+          quoteFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
       }
     };
     syncFromHash();
@@ -299,7 +307,7 @@ export function OrdersPage() {
         }}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div ref={quoteFormRef} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <Card className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -314,17 +322,28 @@ export function OrdersPage() {
           {selectedLiveProduct ? (
             <div className="flex items-center justify-between gap-3 rounded-xl bg-[#E6F4F3]/60 border border-[#0E8C8A]/40 p-3">
               <div className="flex items-center gap-3 min-w-0">
-                {selectedLiveProduct.imageUrl && (
+                {selectedLiveProduct.imageUrl ? (
                   <img
                     src={selectedLiveProduct.imageUrl}
                     alt={selectedLiveProduct.name}
                     referrerPolicy="no-referrer"
                     className="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0"
                   />
+                ) : (
+                  <div className="w-14 h-14 rounded-lg bg-white p-1.5 border border-slate-200 shrink-0">
+                    <ProductIconSvg
+                      shape={inferShapeFromProduct(
+                        selectedLiveProduct.name,
+                        selectedLiveProduct.categories
+                      )}
+                      color={selectedColorHex}
+                      className="w-full h-full"
+                    />
+                  </div>
                 )}
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[#0E8C8A]">
-                    Produit réel aylal.com
+                    Produit sélectionné (aylal.com)
                   </p>
                   <p className="font-bold text-sm text-slate-900 truncate">{selectedLiveProduct.name}</p>
                   <p className="text-xs text-slate-500">

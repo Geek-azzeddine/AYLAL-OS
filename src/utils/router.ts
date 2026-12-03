@@ -6,7 +6,10 @@ export type AppRoute =
   | '/dashboard'
   | '/brand'
   | '/models'
+  | '/models/aylal'
+  | '/models/custom'
   | '/store'
+  | '/store/margin'
   | '/shooting'
   | '/social'
   | '/ads'
@@ -28,7 +31,10 @@ const VALID_ROUTES = new Set<string>([
   '/dashboard',
   '/brand',
   '/models',
+  '/models/aylal',
+  '/models/custom',
   '/store',
+  '/store/margin',
   '/shooting',
   '/social',
   '/ads',

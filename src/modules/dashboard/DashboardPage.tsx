@@ -1,4 +1,17 @@
-import { ArrowUpRight, CheckCircle2, Clock, Megaphone, Package, Sparkles, Video } from 'lucide-react';
+import { useState } from 'react';
+import {
+  ArrowUpRight,
+  Building2,
+  Calculator,
+  CheckCircle2,
+  Clock,
+  Globe,
+  Megaphone,
+  Package,
+  Sparkles,
+  Video,
+} from 'lucide-react';
+import { MarginCalculatorModal } from '../../components/MarginCalculatorModal';
 import { Button, Card } from '../../components/ui';
 import { useStudio } from '../../context/StudioContext';
 import {
@@ -22,6 +35,7 @@ const WEEKLY_SALES = [
 
 export function DashboardPage() {
   const { currentUser, t } = useStudio();
+  const [marginModalOpen, setMarginModalOpen] = useState(false);
   if (!currentUser) return null;
 
   const isAylal = currentUser.clientTier === 'aylal_client';
@@ -38,6 +52,24 @@ export function DashboardPage() {
   const costPerContact = campaigns.length > 0 ? 4.2 : null;
   const followers = 840 + socialPosts.length * 48 + videoJobs.length * 120;
 
+  const stepsCompleted = [
+    brandProject.domains.length > 0,
+    brandProject.selectedLogoIndex >= 0 && brandProject.logos.length > 0,
+    Boolean(brandProject.themeId),
+    brandProject.selectedProductIds.length > 0 ||
+      (brandProject.syncedProducts || []).length > 0 ||
+      brandProject.sim.saved.length > 0,
+    Boolean(
+      brandProject.moroccoReadiness?.codEnabled ||
+        brandProject.moroccoReadiness?.cmiEnabled ||
+        brandProject.moroccoReadiness?.stripeEnabled ||
+        brandProject.moroccoReadiness?.customGateway?.requested
+    ),
+    Boolean(brandProject.launch?.finished),
+    Boolean(brandProject.ompic.consultationRequested || brandProject.ompic.status === 'done'),
+  ].filter(Boolean).length;
+  const primaryDomain = brandProject.domains.find((d) => d.isPrimary) || brandProject.domains[0];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -53,6 +85,10 @@ export function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <Button variant="secondary" size="sm" onClick={() => setMarginModalOpen(true)}>
+            <Calculator className="w-4 h-4 text-[#0E8C8A]" />
+            Simulateur marge COD
+          </Button>
           <Button variant="secondary" size="sm" onClick={() => navigateTo('/brand')}>
             {t('openBrandJourney')}
           </Button>
@@ -86,7 +122,7 @@ export function DashboardPage() {
             {formatMad(shopSalesMad)}
           </p>
           <p className="text-xs text-slate-500">
-            {brandProject.launch?.finished ? 'Boutique active' : 'Lancez votre boutique à l’étape 8'}
+            {brandProject.launch?.finished ? 'Boutique active' : 'Lancez votre boutique à l’étape 6'}
           </p>
         </Card>
 
@@ -112,6 +148,97 @@ export function DashboardPage() {
           <p className="text-xs text-slate-500">{socialPosts.length} publications planifiées</p>
         </Card>
       </div>
+
+      {/* Studio 7-step readiness + OMPIC / Accountant Consultation status */}
+      <Card className="border-[#0E8C8A]/25 bg-white space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#0E8C8A]">
+              Parcours SaaS 7 étapes · {brandProject.brandName}
+            </p>
+            <h2 className="text-lg font-bold text-slate-900">
+              Avancement marque, boutique WooCommerce & Dossier OMPIC / Comptable
+            </h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#E6F4F3] text-[#073938] tabular-nums">
+              {stepsCompleted} / 7 étapes validées
+            </span>
+            <Button size="sm" variant="secondary" onClick={() => navigateTo('/brand', { step: '7' })}>
+              <Building2 className="w-3.5 h-3.5 text-[#0E8C8A]" />
+              OMPIC & Comptable (étape 7)
+            </Button>
+          </div>
+        </div>
+
+        <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+          <div
+            className="h-full bg-[#0E8C8A] transition-all"
+            style={{ width: `${Math.round((stepsCompleted / 7) * 100)}%` }}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-start gap-2.5">
+            <Globe className="w-4 h-4 text-[#0E8C8A] shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold text-slate-900">
+                {primaryDomain ? `${primaryDomain.name}${primaryDomain.tld}` : 'Nom de domaine à choisir'}
+              </p>
+              <p className="text-slate-500 mt-0.5">
+                {primaryDomain?.registrar === 'registrarma'
+                  ? 'Registrar.ma (.ma ANRT)'
+                  : primaryDomain?.registrar === 'namecheap'
+                    ? 'Namecheap'
+                    : 'Étape 1 · Namecheap / Registrar.ma'}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-start gap-2.5">
+            <CheckCircle2
+              className={`w-4 h-4 shrink-0 mt-0.5 ${
+                brandProject.launch?.finished ? 'text-emerald-600' : 'text-slate-400'
+              }`}
+            />
+            <div>
+              <p className="font-bold text-slate-900">
+                {brandProject.launch?.finished ? 'Boutique WooCommerce en ligne' : 'Boutique en préparation'}
+              </p>
+              <p className="text-slate-500 mt-0.5">
+                {[
+                  brandProject.moroccoReadiness?.codEnabled !== false ? 'COD inclus' : null,
+                  brandProject.moroccoReadiness?.cmiEnabled ? 'CMI' : null,
+                  brandProject.moroccoReadiness?.stripeEnabled ? 'Stripe' : null,
+                  brandProject.moroccoReadiness?.customGateway?.requested ? 'Devis sur mesure' : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-start gap-2.5">
+            <Building2
+              className={`w-4 h-4 shrink-0 mt-0.5 ${
+                brandProject.ompic.consultationRequested ? 'text-emerald-600' : 'text-amber-600'
+              }`}
+            />
+            <div>
+              <p className="font-bold text-slate-900">
+                {brandProject.ompic.consultationRequested
+                  ? `Dossier ${brandProject.ompic.consultationRef || 'OMPIC'} transmis`
+                  : 'Consultation OMPIC / Comptable'}
+              </p>
+              <p className="text-slate-500 mt-0.5">
+                {brandProject.ompic.consultationRequested
+                  ? `Cabinet partenaire · ${brandProject.ompic.consultationCity || 'Maroc'}`
+                  : 'Planifiez votre consultation à l’étape 7'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Weekly Sales chart */}
@@ -309,6 +436,8 @@ export function DashboardPage() {
           </div>
         </Card>
       </div>
+
+      <MarginCalculatorModal open={marginModalOpen} onClose={() => setMarginModalOpen(false)} />
     </div>
   );
 }

@@ -18,11 +18,13 @@ export interface User {
   role: UserRole;
   companyName: string;
   phone?: string;
+  city?: string;
   country?: string;
   avatarInitials: string;
   clientTier: ClientTier;
   subscriptionPlan: SubscriptionPlanId;
   subscriptionStatus: SubscriptionStatus;
+  billingCycle?: 'monthly' | 'annual';
   walletMad: number;
   tokens: number;
   freeAiRemaining: number;
@@ -41,6 +43,7 @@ export interface BrandDomain {
   tld: string;
   priceMad: number;
   isPrimary: boolean;
+  registrar?: 'namecheap' | 'registrarma' | 'custom';
   connectionType?: 'purchased' | 'connected';
   dnsVerified?: boolean;
 }
@@ -127,6 +130,7 @@ export interface AiModelProfile {
   style: string;
   pose: string;
   imageSrc: string;
+  isCustom?: boolean;
 }
 
 export interface BrandProjectState {
@@ -139,6 +143,31 @@ export interface BrandProjectState {
     class25: boolean;
     class35: boolean;
     status: 'none' | 'filed' | 'done';
+    consultationRequested?: boolean;
+    consultationRef?: string;
+    consultationService?: 'ompic_only' | 'sarl_ompic' | 'auto_entrepreneur_ompic' | 'full_pack';
+    consultationCity?: string;
+    consultationPhone?: string;
+    consultationNotes?: string;
+    consultationRequestedAt?: string;
+    consultationStatus?: 'pending' | 'contacted' | 'in_progress' | 'completed';
+  };
+  moroccoReadiness?: {
+    codEnabled: boolean;
+    cmiEnabled: boolean;
+    stripeEnabled?: boolean;
+    paymentBundleSelected?: boolean;
+    whatsappConfirmEnabled: boolean;
+    customGateway?: {
+      requested: boolean;
+      gatewayName: string;
+      currencies?: string;
+      phone?: string;
+      notes?: string;
+      quoteRef?: string;
+      status?: 'pending' | 'discussing' | 'quoted';
+      requestedAt?: string;
+    };
   };
   logoTab: 'up' | 'gen';
   logoForm: {
@@ -165,6 +194,7 @@ export interface BrandProjectState {
     preferredStyle: string;
     customNotes?: string;
   };
+  customModels?: AiModelProfile[];
   sim: {
     pid: number | null;
     colorName: string;
@@ -444,4 +474,22 @@ export interface LiveAylalOrdersResponse {
   message?: string;
   error?: string;
 }
+
+export interface VerifyAylalCustomerResponse {
+  configured: boolean;
+  registered: boolean;
+  demoFallback?: boolean;
+  customer: {
+    email: string;
+    name: string;
+    companyName: string;
+    city?: string;
+    phone?: string;
+  } | null;
+  ordersCount: number;
+  deliveredCount: number;
+  message?: string;
+  error?: string;
+}
+
 

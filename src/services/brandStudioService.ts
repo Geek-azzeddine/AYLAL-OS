@@ -1,6 +1,7 @@
 import {
   GARMENT_COLORS,
   HOSTING_PLANS,
+  PAYMENT_GATEWAY_PRICING,
   STUDIO_THEMES,
   createDefaultBrandProject,
 } from '../data/mockData';
@@ -307,7 +308,7 @@ export function updateWooStoreOrderStatus(
 export function updateSyncedStoreProduct(
   userId: string,
   syncedId: string,
-  patch: Partial<Pick<SyncedStoreProduct, 'retailPriceMad' | 'publishedToStore'>>
+  patch: Partial<Pick<SyncedStoreProduct, 'retailPriceMad' | 'publishedToStore' | 'customImageSrc'>>
 ): void {
   updateBrandProject(userId, (curr) => ({
     ...curr,
@@ -323,12 +324,7 @@ export function getBrandProject(userId: string): BrandProjectState {
   if (found) return found;
 
   const user = db.users.find((u) => u.id === userId);
-  const fresh = createDefaultBrandProject(userId, user?.companyName || 'Atelier Nour');
-  updateDatabase((curr) => ({
-    ...curr,
-    brandProjects: [...curr.brandProjects, fresh],
-  }));
-  return fresh;
+  return createDefaultBrandProject(userId, user?.companyName || 'Atelier Nour');
 }
 
 export function updateBrandProject(
@@ -419,6 +415,44 @@ export function saveSimulationSnapshot(
   return entry;
 }
 
+export function calculatePaymentSetupMad(bp: BrandProjectState): {
+  label: string;
+  priceMad: number;
+  isBundle: boolean;
+} {
+  const mr = bp.moroccoReadiness;
+  const cmi = Boolean(mr?.cmiEnabled);
+  const stripe = Boolean(mr?.stripeEnabled);
+  const bundle = Boolean(mr?.paymentBundleSelected) || (cmi && stripe);
+
+  if (bundle) {
+    return {
+      label: 'Pack Paiement Complet (COD inclus + CMI + Stripe)',
+      priceMad: PAYMENT_GATEWAY_PRICING.bundleMad,
+      isBundle: true,
+    };
+  }
+  if (cmi) {
+    return {
+      label: 'Passerelle carte bancaire CMI Maroc (COD inclus)',
+      priceMad: PAYMENT_GATEWAY_PRICING.cmiMad,
+      isBundle: false,
+    };
+  }
+  if (stripe) {
+    return {
+      label: 'Passerelle internationale Stripe (COD inclus)',
+      priceMad: PAYMENT_GATEWAY_PRICING.stripeMad,
+      isBundle: false,
+    };
+  }
+  return {
+    label: 'Paiement à la livraison (COD) — Inclus par défaut',
+    priceMad: 0,
+    isBundle: false,
+  };
+}
+
 export function calculateLaunchTotalMad(bp: BrandProjectState): {
   lines: Array<{ label: string; priceMad: number }>;
   totalMad: number;
@@ -440,6 +474,9 @@ export function calculateLaunchTotalMad(bp: BrandProjectState): {
   if (theme) {
     lines.push({ label: `Thème ${theme.name}`, priceMad: theme.priceMad });
   }
+
+  const paymentSetup = calculatePaymentSetupMad(bp);
+  lines.push({ label: paymentSetup.label, priceMad: paymentSetup.priceMad });
 
   return {
     lines,
@@ -518,4 +555,140 @@ export function executeStoreLaunch(userId: string): ServiceResult<{ url: string;
   }));
 
   return { ok: true, data: { url, totalPaidMad: totalMad } };
+}
+
+export function requestAccountantConsultation(
+  userId: string,
+  input: {
+    service: 'ompic_only' | 'sarl_ompic' | 'auto_entrepreneur_ompic' | 'full_pack';
+    city: string;
+    phone: string;
+    notes?: string;
+  }
+): ServiceResult<{ ref: string }> {
+  const phone = input.phone.trim();
+  const city = input.city.trim();
+  if (phone.length < 8) {
+    return { ok: false, error: 'Entrez un numéro WhatsApp / téléphone valide pour le cabinet partenaire.' };
+  }
+  if (city.length < 2) {
+    return { ok: false, error: 'Indiquez votre ville au Maroc.' };
+  }
+
+  const ref = `CPT-${Math.floor(2100 + Math.random() * 7800)}`;
+  const ts = nowIso();
+  const bp = getBrandProject(userId);
+
+  updateBrandProject(userId, (curr) => ({
+    ...curr,
+    ompic: {
+      ...curr.ompic,
+      consultationRequested: true,
+      consultationRef: ref,
+      consultationService: input.service,
+      consultationCity: city,
+      consultationPhone: phone,
+      consultationNotes: input.notes?.trim() || '',
+      consultationRequestedAt: ts,
+      consultationStatus: 'pending',
+    },
+  }));
+
+  updateDatabase((curr) => ({
+    ...curr,
+    notifications: [
+      {
+        id: generateId('ntf'),
+        userId,
+        title: `Consultation OMPIC & Comptable · ${ref}`,
+        message: `Votre demande pour « ${bp.brandName} » a été transmise à notre cabinet comptable partenaire (${city}).`,
+        route: '/brand?step=7',
+        isRead: false,
+        createdAt: ts,
+      },
+      ...curr.notifications,
+    ],
+    activityLogs: [
+      {
+        id: generateId('act'),
+        userId,
+        summary: `Demande consultation OMPIC & Comptable (${ref}) · ${input.service} · ${city}`,
+        createdAt: ts,
+      },
+      ...curr.activityLogs,
+    ],
+  }));
+
+  return { ok: true, data: { ref } };
+}
+
+export function requestCustomGatewayQuote(
+  userId: string,
+  input: {
+    gatewayName: string;
+    currencies: string;
+    phone: string;
+    notes?: string;
+  }
+): ServiceResult<{ ref: string }> {
+  const gatewayName = input.gatewayName.trim();
+  const phone = input.phone.trim();
+  if (gatewayName.length < 2) {
+    return { ok: false, error: 'Indiquez le nom de la passerelle souhaitée (ex. Payzone, PayPal, Tabby…).' };
+  }
+  if (phone.length < 8) {
+    return { ok: false, error: 'Indiquez un numéro WhatsApp / téléphone valide pour l’équipe AYLAL.' };
+  }
+
+  const ref = `GW-${Math.floor(1100 + Math.random() * 8800)}`;
+  const ts = nowIso();
+  const bp = getBrandProject(userId);
+
+  updateBrandProject(userId, (curr) => ({
+    ...curr,
+    moroccoReadiness: {
+      codEnabled: curr.moroccoReadiness?.codEnabled ?? true,
+      cmiEnabled: curr.moroccoReadiness?.cmiEnabled ?? false,
+      stripeEnabled: curr.moroccoReadiness?.stripeEnabled ?? false,
+      paymentBundleSelected: curr.moroccoReadiness?.paymentBundleSelected ?? false,
+      whatsappConfirmEnabled: curr.moroccoReadiness?.whatsappConfirmEnabled ?? true,
+      customGateway: {
+        requested: true,
+        gatewayName,
+        currencies: input.currencies.trim() || 'MAD / EUR',
+        phone,
+        notes: input.notes?.trim() || '',
+        quoteRef: ref,
+        status: 'pending',
+        requestedAt: ts,
+      },
+    },
+  }));
+
+  updateDatabase((curr) => ({
+    ...curr,
+    notifications: [
+      {
+        id: generateId('ntf'),
+        userId,
+        title: `Devis passerelle sur mesure · ${ref}`,
+        message: `Demande d’intégration « ${gatewayName} » reçue pour ${bp.brandName}. Notre équipe technique vous contactera sur ${phone}.`,
+        route: '/brand?step=5',
+        isRead: false,
+        createdAt: ts,
+      },
+      ...curr.notifications,
+    ],
+    activityLogs: [
+      {
+        id: generateId('act'),
+        userId,
+        summary: `Demande devis passerelle sur mesure (${ref}) : ${gatewayName}`,
+        createdAt: ts,
+      },
+      ...curr.activityLogs,
+    ],
+  }));
+
+  return { ok: true, data: { ref } };
 }

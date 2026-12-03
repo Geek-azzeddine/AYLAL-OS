@@ -2,11 +2,18 @@ import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Banknote,
+  Building2,
   Check,
+  CreditCard,
   ExternalLink,
   Link2,
+  MessageSquare,
+  PackageCheck,
+  PhoneCall,
   Plus,
   RefreshCw,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
@@ -30,18 +37,21 @@ import {
   GARMENT_COLORS,
   HOSTING_PLANS,
   LOGO_COLORS,
+  PAYMENT_GATEWAY_PRICING,
   STUDIO_THEMES,
 } from '../../data/mockData';
 import {
   addCustomStoreProduct,
   calculateLaunchTotalMad,
+  calculatePaymentSetupMad,
   connectExistingDomain,
   executeStoreLaunch,
   getBrandProject,
   getCatalogProducts,
   getOrdersByUser,
   removeSyncedStoreProduct,
-  saveSimulationSnapshot,
+  requestAccountantConsultation,
+  requestCustomGatewayQuote,
   spendAiProposalOrVariant,
   syncPurchasedProductsFromAylal,
   updateBrandProject,
@@ -50,17 +60,15 @@ import {
 import { BrandProjectState, ProductShape, StudioTheme } from '../../types';
 import { formatDate, formatMad, readFileAsDataUrl, slugBrand } from '../../utils/helpers';
 import { navigateTo } from '../../utils/router';
-import { GarmentSimulator } from './GarmentSimulator';
 
 const STEP_META: Array<{ id: number; label: string }> = [
-  { id: 1, label: 'Nom et domaine' },
-  { id: 2, label: 'Enregistrer la marque' },
-  { id: 3, label: 'Logo et déclinaisons' },
-  { id: 4, label: 'Choisir les produits' },
-  { id: 5, label: 'Visualiser' },
-  { id: 6, label: 'Choisir le thème' },
-  { id: 7, label: 'Hébergement' },
-  { id: 8, label: 'Lancer la boutique' },
+  { id: 1, label: 'Nom & Domaine' },
+  { id: 2, label: 'Logo et déclinaisons' },
+  { id: 3, label: 'Choisir le thème' },
+  { id: 4, label: 'Produits & Catalogue' },
+  { id: 5, label: 'Méthodes de paiement' },
+  { id: 6, label: 'Hébergement & Lancement' },
+  { id: 7, label: 'OMPIC & Comptable' },
 ];
 
 const RESERVED_NAMES = new Set(['zara', 'nike', 'adidas', 'atlas', 'puma', 'hm', 'defacto', 'lcwaikiki']);
@@ -108,7 +116,7 @@ export function BrandJourneyPage({
   initialMannequinId?: number;
 }) {
   const { currentUser, refresh } = useStudio();
-  const [step, setStep] = useState<number>(initialStep && initialStep >= 1 && initialStep <= 8 ? initialStep : 1);
+  const [step, setStep] = useState<number>(initialStep && initialStep >= 1 && initialStep <= 7 ? initialStep : 1);
   const [brandInput, setBrandInput] = useState('');
   const [logoMsg, setLogoMsg] = useState<{ tone: 'info' | 'warning' | 'error'; msg: string } | null>(null);
   const [busyAi, setBusyAi] = useState(false);
@@ -118,6 +126,7 @@ export function BrandJourneyPage({
   const [launchProgress, setLaunchProgress] = useState<number | null>(null);
   const [launchError, setLaunchError] = useState<string | null>(null);
   const [domainMode, setDomainMode] = useState<'buy' | 'connect'>('buy');
+  const [registrarFilter, setRegistrarFilter] = useState<'all' | 'namecheap' | 'registrarma'>('all');
   const [existingDomainInput, setExistingDomainInput] = useState('');
   const [domainFeedback, setDomainFeedback] = useState<{ tone: 'success' | 'error'; msg: string } | null>(null);
   const [customFormOpen, setCustomFormOpen] = useState(false);
@@ -128,6 +137,18 @@ export function BrandJourneyPage({
   const [customQty, setCustomQty] = useState(50);
   const [customImgSrc, setCustomImgSrc] = useState<string | undefined>(undefined);
   const [customFeedback, setCustomFeedback] = useState<string | null>(null);
+  const [consultService, setConsultService] = useState<
+    'ompic_only' | 'sarl_ompic' | 'auto_entrepreneur_ompic' | 'full_pack'
+  >('sarl_ompic');
+  const [consultCity, setConsultCity] = useState('Casablanca');
+  const [consultPhone, setConsultPhone] = useState('');
+  const [consultNotes, setConsultNotes] = useState('');
+  const [consultFeedback, setConsultFeedback] = useState<{ tone: 'success' | 'error'; msg: string } | null>(null);
+  const [gwName, setGwName] = useState('');
+  const [gwCurrencies, setGwCurrencies] = useState('MAD / EUR / USD');
+  const [gwPhone, setGwPhone] = useState('');
+  const [gwNotes, setGwNotes] = useState('');
+  const [gwFeedback, setGwFeedback] = useState<{ tone: 'success' | 'error'; msg: string } | null>(null);
 
   const products = getCatalogProducts();
   const project = currentUser ? getBrandProject(currentUser.id) : null;
@@ -135,11 +156,23 @@ export function BrandJourneyPage({
   useEffect(() => {
     if (project) {
       setBrandInput(project.brandName);
+      setConsultCity(project.ompic.consultationCity || currentUser?.city || 'Casablanca');
+      setConsultPhone(project.ompic.consultationPhone || currentUser?.phone || '');
+      if (project.ompic.consultationService) {
+        setConsultService(project.ompic.consultationService);
+      }
+      if (project.ompic.consultationNotes) {
+        setConsultNotes(project.ompic.consultationNotes);
+      }
+      setGwName(project.moroccoReadiness?.customGateway?.gatewayName || '');
+      setGwCurrencies(project.moroccoReadiness?.customGateway?.currencies || 'MAD / EUR / USD');
+      setGwPhone(project.moroccoReadiness?.customGateway?.phone || currentUser?.phone || '');
+      setGwNotes(project.moroccoReadiness?.customGateway?.notes || '');
     }
   }, [project?.userId]);
 
   useEffect(() => {
-    if (initialStep && initialStep >= 1 && initialStep <= 8) {
+    if (initialStep && initialStep >= 1 && initialStep <= 7) {
       setStep(initialStep);
     }
   }, [initialStep]);
@@ -162,9 +195,7 @@ export function BrandJourneyPage({
     userOrders.length > 0 ||
     (project.syncedProducts || []).some((sp) => sp.source !== 'custom');
 
-  const visibleSteps = hasAylalFabric
-    ? STEP_META
-    : STEP_META.filter((s) => s.id !== 4 && s.id !== 5);
+  const visibleSteps = STEP_META;
   const visibleStepIds = visibleSteps.map((s) => s.id);
   const activeStep = visibleStepIds.includes(step) ? step : visibleStepIds[0];
   const activeStepPos = visibleStepIds.indexOf(activeStep) + 1;
@@ -178,13 +209,25 @@ export function BrandJourneyPage({
 
   const isStepDone = (n: number): boolean => {
     if (n === 1) return project.domains.length > 0;
-    if (n === 2) return project.ompic.searched;
-    if (n === 3) return project.selectedLogoIndex >= 0 && project.logos.length > 0;
-    if (n === 4) return project.selectedProductIds.length > 0 || (project.syncedProducts || []).length > 0;
-    if (n === 5) return project.sim.saved.length > 0;
-    if (n === 6) return Boolean(project.themeId);
-    if (n === 7) return Boolean(project.hostingPlanId);
-    if (n === 8) return Boolean(project.launch?.finished);
+    if (n === 2) return project.selectedLogoIndex >= 0 && project.logos.length > 0;
+    if (n === 3) return Boolean(project.themeId);
+    if (n === 4) {
+      return (
+        project.selectedProductIds.length > 0 ||
+        (project.syncedProducts || []).length > 0 ||
+        project.sim.saved.length > 0
+      );
+    }
+    if (n === 5) {
+      return Boolean(
+        project.moroccoReadiness?.codEnabled ||
+          project.moroccoReadiness?.cmiEnabled ||
+          project.moroccoReadiness?.stripeEnabled ||
+          project.moroccoReadiness?.customGateway?.requested
+      );
+    }
+    if (n === 6) return Boolean(project.launch?.finished);
+    if (n === 7) return Boolean(project.ompic.consultationRequested || project.ompic.status === 'done');
     return false;
   };
 
@@ -330,29 +373,39 @@ export function BrandJourneyPage({
 
   const getStepSummary = (n: number): string => {
     if (n === 1) {
-      if (!primaryDomainObj) return 'Aucun domaine réservé';
+      if (!primaryDomainObj) return 'Namecheap / Registrar.ma';
       return project.domains.length > 1
         ? `${primaryDomainObj.name}${primaryDomainObj.tld} (+${project.domains.length - 1})`
         : `${primaryDomainObj.name}${primaryDomainObj.tld}`;
     }
-    if (n === 2) {
-      if (project.ompic.status === 'done') return 'Marque enregistrée';
-      if (project.ompic.status === 'filed') return 'Dépôt effectué';
-      return project.ompic.searched ? 'Recherche validée' : 'À vérifier sur DirectInfo';
-    }
-    if (n === 3) return selectedLogo ? selectedLogo.label : 'Aucun logo sélectionné';
+    if (n === 2) return selectedLogo ? selectedLogo.label : 'Aucun logo sélectionné';
+    if (n === 3) return chosenThemeObj ? chosenThemeObj.name : 'À sélectionner';
     if (n === 4) {
       const count = (project.syncedProducts || []).length || project.selectedProductIds.length;
-      return count > 0 ? `${count} article${count > 1 ? 's' : ''} prêt${count > 1 ? 's' : ''}` : 'Aucun produit';
+      if (count > 0) return `${count} article${count > 1 ? 's' : ''} prêt${count > 1 ? 's' : ''}`;
+      if (project.sim.saved.length > 0) return `${project.sim.saved.length} visuel(s) mannequin`;
+      return 'Sync AYLAL ou produits propres';
     }
     if (n === 5) {
-      return project.sim.saved.length > 0
-        ? `${project.sim.saved.length} visuel${project.sim.saved.length > 1 ? 's' : ''} enregistré${project.sim.saved.length > 1 ? 's' : ''}`
-        : 'Aucune simulation';
+      const setup = calculatePaymentSetupMad(project);
+      if (setup.isBundle) return `Pack COD + CMI + Stripe · ${formatMad(setup.priceMad)}`;
+      if (project.moroccoReadiness?.cmiEnabled) return `COD + CMI · ${formatMad(setup.priceMad)}`;
+      if (project.moroccoReadiness?.stripeEnabled) return `COD + Stripe · ${formatMad(setup.priceMad)}`;
+      return project.moroccoReadiness?.customGateway?.requested
+        ? `COD inclus + Devis ${project.moroccoReadiness.customGateway.gatewayName}`
+        : 'COD inclus (0 MAD)';
     }
-    if (n === 6) return chosenThemeObj ? chosenThemeObj.name : 'À sélectionner';
-    if (n === 7) return chosenHostingObj ? `${chosenHostingObj.name} · ${formatMad(chosenHostingObj.priceMad)}/m` : 'À sélectionner';
-    if (n === 8) return project.launch?.finished ? 'Boutique en ligne' : 'Vérification finale';
+    if (n === 6) {
+      if (project.launch?.finished) return 'Boutique en ligne';
+      return chosenHostingObj ? `${chosenHostingObj.name} · ${formatMad(chosenHostingObj.priceMad)}/m` : 'Hébergement & lancement';
+    }
+    if (n === 7) {
+      if (project.ompic.consultationRequested) {
+        return `Cabinet · ${project.ompic.consultationRef || 'En cours'}`;
+      }
+      if (project.ompic.status === 'done') return 'Marque enregistrée';
+      return project.ompic.searched ? 'Recherche validée · Consulter' : 'OMPIC & Cabinet comptable';
+    }
     return '';
   };
 
@@ -423,98 +476,45 @@ export function BrandJourneyPage({
           </span>
         </div>
         <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${totalStepsCount}, minmax(0, 1fr))` }}>
-          {visibleSteps.map((sMeta) => {
+          {visibleSteps.map((sMeta, idx) => {
             const done = isStepDone(sMeta.id);
             const active = activeStep === sMeta.id;
+            const summary = getStepSummary(sMeta.id);
             return (
               <button
                 key={sMeta.id}
                 type="button"
-                title={sMeta.label}
+                title={`${sMeta.label}${summary ? ` — ${summary}` : ''}`}
                 onClick={() => setStep(sMeta.id)}
-                className={`h-2 rounded-sm transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#0E8C8A]'
-                    : done
-                      ? 'bg-emerald-500'
-                      : 'bg-slate-200 hover:bg-slate-300'
-                }`}
-              />
+                className="group text-left cursor-pointer focus:outline-none"
+              >
+                <div
+                  className={`h-2 rounded-sm transition-colors ${
+                    active
+                      ? 'bg-[#0E8C8A]'
+                      : done
+                        ? 'bg-emerald-500'
+                        : 'bg-slate-200 group-hover:bg-slate-300'
+                  }`}
+                />
+                <span
+                  className={`hidden md:block text-[10px] mt-1.5 truncate ${
+                    active
+                      ? 'font-bold text-[#073938]'
+                      : done
+                        ? 'font-semibold text-emerald-700'
+                        : 'text-slate-500 group-hover:text-slate-800'
+                  }`}
+                >
+                  {idx + 1}. {sMeta.label}
+                </span>
+              </button>
             );
           })}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-3 lg:sticky lg:top-20 space-y-3">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-2 pb-2">
-              Parcours Studio
-            </p>
-            <ol className="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-              {visibleSteps.map((sMeta, idx) => {
-                const n = sMeta.id;
-                const displayNum = idx + 1;
-                const active = activeStep === n;
-                const completed = isStepDone(n);
-                const summary = getStepSummary(n);
-                return (
-                  <li key={sMeta.id} className="shrink-0 lg:shrink">
-                    <button
-                      type="button"
-                      onClick={() => setStep(n)}
-                      className={`w-full flex items-start gap-2.5 px-3 py-2.5 rounded-xl text-left cursor-pointer transition-colors border ${
-                        active
-                          ? 'bg-[#0E8C8A] text-white border-[#0E8C8A]'
-                          : 'text-slate-700 border-transparent hover:bg-[#E6F4F3]/60'
-                      }`}
-                    >
-                      <span
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
-                          active
-                            ? 'bg-white text-[#073938]'
-                            : completed
-                              ? 'bg-emerald-600 text-white'
-                              : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {completed ? <Check className="w-3.5 h-3.5" /> : displayNum}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-xs sm:text-sm font-semibold whitespace-nowrap lg:whitespace-normal leading-tight">
-                          {sMeta.label}
-                        </span>
-                        <span
-                          className={`hidden lg:block text-[11px] truncate mt-0.5 ${
-                            active ? 'text-white/85' : 'text-slate-500'
-                          }`}
-                        >
-                          {summary}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-
-          {!hasAylalFabric && (
-            <div className="hidden lg:block rounded-xl bg-[#E6F4F3]/50 border border-[#0E8C8A]/25 p-3 space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#073938]">
-                Après le lancement
-              </p>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Studio AYLAL gère votre nom de domaine, hébergement et boutique. Connectez ensuite votre marque à <strong>aylal.com Fabric</strong> pour choisir vos produits du catalogue usine.
-              </p>
-              <Button size="sm" variant="secondary" fullWidth onClick={() => navigateTo('/orders')}>
-                Catalogue aylal.com
-              </Button>
-            </div>
-          )}
-        </aside>
-
-        <div className="lg:col-span-9 space-y-5 min-w-0">
+      <div className="space-y-5 min-w-0">
           {/* STEP 1 */}
           {activeStep === 1 && (
             <div className="space-y-4">
@@ -716,78 +716,138 @@ export function BrandJourneyPage({
                 </Card>
               ) : (
                 slug && (
-                  <Card className="space-y-3">
-                    <h3 className="text-base font-bold text-slate-900">Domaines pour « {slug} »</h3>
-                  <div className="space-y-2">
-                    {DOMAIN_TLDS.map((t) => {
-                      const avail = isDomainAvailable(slug, t.tld);
-                      const chosen = project.domains.some((d) => d.name === slug && d.tld === t.tld);
-                      return (
-                        <div
-                          key={t.tld}
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3"
-                        >
-                          <div>
-                            <p className="font-bold text-sm text-slate-900">
-                              {slug}
-                              {t.tld}
-                            </p>
-                            <p className="text-xs text-slate-500">{t.noteFr}</p>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <span
-                              className={`text-xs font-bold px-2.5 py-0.5 rounded-md ${
-                                avail
-                                  ? 'bg-emerald-50 text-emerald-700'
-                                  : 'bg-red-50 text-red-700'
-                              }`}
-                            >
-                              {avail ? 'Disponible' : 'Déjà pris'}
-                            </span>
-                            <span className="text-sm font-bold tabular-nums">
-                              {formatMad(t.priceMad)} / an
-                            </span>
-                            <Button
-                              size="sm"
-                              variant={chosen ? 'primary' : 'secondary'}
-                              disabled={!avail}
-                              onClick={() =>
-                                updateProject((curr) => {
-                                  const exists = curr.domains.some(
-                                    (d) => d.name === slug && d.tld === t.tld
-                                  );
-                                  if (exists) {
-                                    const filtered = curr.domains.filter(
-                                      (d) => !(d.name === slug && d.tld === t.tld)
+                  <Card className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-base font-bold text-slate-900">
+                          Disponibilité pour « {slug} » via Namecheap & Registrar.ma
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Extensions internationales via <strong>Namecheap</strong> et extensions marocaines (.ma / .co.ma) via <strong>Registrar.ma</strong>.
+                        </p>
+                      </div>
+                      <div className="inline-flex p-1 bg-slate-100 rounded-xl text-xs font-semibold">
+                        {(
+                          [
+                            ['all', 'Tous'],
+                            ['namecheap', 'Namecheap'],
+                            ['registrarma', 'Registrar.ma (Maroc)'],
+                          ] as const
+                        ).map(([val, label]) => (
+                          <button
+                            key={val}
+                            type="button"
+                            onClick={() => setRegistrarFilter(val)}
+                            className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${
+                              registrarFilter === val
+                                ? 'bg-white text-slate-900 shadow-xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      {DOMAIN_TLDS.filter(
+                        (t) => registrarFilter === 'all' || t.registrar === registrarFilter
+                      ).map((t) => {
+                        const avail = isDomainAvailable(slug, t.tld);
+                        const chosen = project.domains.some((d) => d.name === slug && d.tld === t.tld);
+                        const registrarUrl =
+                          t.registrar === 'registrarma'
+                            ? `https://www.registrar.ma/?domain=${encodeURIComponent(slug + t.tld)}`
+                            : `https://www.namecheap.com/domains/registration/results/?domain=${encodeURIComponent(slug + t.tld)}`;
+
+                        return (
+                          <div
+                            key={t.tld}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3"
+                          >
+                            <div>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <p className="font-bold text-sm text-slate-900">
+                                  {slug}
+                                  {t.tld}
+                                </p>
+                                <span
+                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                                    t.registrar === 'registrarma'
+                                      ? 'bg-emerald-50 text-emerald-800'
+                                      : 'bg-sky-50 text-sky-800'
+                                  }`}
+                                >
+                                  {t.registrarLabel}
+                                </span>
+                              </div>
+                              <p className="text-xs text-slate-500">{t.noteFr}</p>
+                            </div>
+                            <div className="flex items-center gap-2.5 flex-wrap">
+                              <span
+                                className={`text-xs font-bold px-2.5 py-0.5 rounded-md ${
+                                  avail
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : 'bg-red-50 text-red-700'
+                                }`}
+                              >
+                                {avail ? 'Disponible' : 'Déjà pris'}
+                              </span>
+                              <span className="text-sm font-bold tabular-nums">
+                                {formatMad(t.priceMad)} / an
+                              </span>
+                              <a
+                                href={registrarUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                              >
+                                {t.registrarLabel}
+                                <ExternalLink className="w-3 h-3 text-[#0E8C8A]" />
+                              </a>
+                              <Button
+                                size="sm"
+                                variant={chosen ? 'primary' : 'secondary'}
+                                disabled={!avail}
+                                onClick={() =>
+                                  updateProject((curr) => {
+                                    const exists = curr.domains.some(
+                                      (d) => d.name === slug && d.tld === t.tld
                                     );
-                                    if (filtered.length && !filtered.some((d) => d.isPrimary)) {
-                                      filtered[0] = { ...filtered[0], isPrimary: true };
+                                    if (exists) {
+                                      const filtered = curr.domains.filter(
+                                        (d) => !(d.name === slug && d.tld === t.tld)
+                                      );
+                                      if (filtered.length && !filtered.some((d) => d.isPrimary)) {
+                                        filtered[0] = { ...filtered[0], isPrimary: true };
+                                      }
+                                      return { ...curr, domains: filtered };
                                     }
-                                    return { ...curr, domains: filtered };
-                                  }
-                                  return {
-                                    ...curr,
-                                    domains: [
-                                      ...curr.domains,
-                                      {
-                                        name: slug,
-                                        tld: t.tld,
-                                        priceMad: t.priceMad,
-                                        isPrimary: curr.domains.length === 0,
-                                      },
-                                    ],
-                                  };
-                                })
-                              }
-                            >
-                              {chosen ? 'Choisi ✓' : 'Choisir'}
-                            </Button>
+                                    return {
+                                      ...curr,
+                                      domains: [
+                                        ...curr.domains,
+                                        {
+                                          name: slug,
+                                          tld: t.tld,
+                                          priceMad: t.priceMad,
+                                          isPrimary: curr.domains.length === 0,
+                                          registrar: t.registrar,
+                                        },
+                                      ],
+                                    };
+                                  })
+                                }
+                              >
+                                {chosen ? 'Choisi ✓' : 'Choisir'}
+                              </Button>
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </Card>
+                        );
+                      })}
+                    </div>
+                  </Card>
                 )
               )}
 
@@ -816,132 +876,8 @@ export function BrandJourneyPage({
             </div>
           )}
 
-          {/* STEP 2 */}
+          {/* STEP 2 : LOGO */}
           {activeStep === 2 && (
-            <div className="space-y-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Étape {activeStepPos} sur {totalStepsCount}
-                </p>
-                <h2 className="text-2xl font-extrabold text-slate-900">
-                  Enregistrer sa marque à l’OMPIC
-                </h2>
-                <p className="text-sm text-slate-600 mt-1">
-                  Protégez votre nom et votre logo au Maroc. Le portail DirectInfo s’ouvre séparément pendant que votre parcours reste sauvegardé ici.
-                </p>
-              </div>
-
-              <Card className="space-y-3">
-                <h3 className="text-base font-bold text-slate-900">1. Recherche d’antériorité</h3>
-                <p className="text-sm text-slate-600">
-                  Vérifiez qu’aucune marque proche n’existe déjà pour « {project.brandName} ».
-                </p>
-                <div className="flex flex-wrap gap-3 items-center">
-                  <a
-                    href="https://www.directinfo.ma"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E8C8A] text-white text-sm font-semibold hover:bg-[#0A6E6C]"
-                  >
-                    Ouvrir DirectInfo (OMPIC)
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateProject((curr) => ({
-                        ...curr,
-                        ompic: { ...curr.ompic, searched: !curr.ompic.searched },
-                      }))
-                    }
-                    className={`min-h-[40px] px-4 rounded-xl border text-sm font-semibold cursor-pointer ${
-                      project.ompic.searched
-                        ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
-                        : 'border-slate-300 bg-white text-slate-700'
-                    }`}
-                  >
-                    {project.ompic.searched ? '✓ J’ai fait ma recherche' : 'J’ai fait ma recherche'}
-                  </button>
-                </div>
-              </Card>
-
-              <Card className="space-y-3">
-                <h3 className="text-base font-bold text-slate-900">2. Classes à protéger (Nice)</h3>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateProject((curr) => ({
-                        ...curr,
-                        ompic: { ...curr.ompic, class25: !curr.ompic.class25 },
-                      }))
-                    }
-                    className={`min-h-[40px] px-4 rounded-xl border text-sm font-semibold cursor-pointer ${
-                      project.ompic.class25
-                        ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
-                        : 'border-slate-300 bg-white text-slate-700'
-                    }`}
-                  >
-                    Classe 25 · Vêtements
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateProject((curr) => ({
-                        ...curr,
-                        ompic: { ...curr.ompic, class35: !curr.ompic.class35 },
-                      }))
-                    }
-                    className={`min-h-[40px] px-4 rounded-xl border text-sm font-semibold cursor-pointer ${
-                      project.ompic.class35
-                        ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
-                        : 'border-slate-300 bg-white text-slate-700'
-                    }`}
-                  >
-                    Classe 35 · Vente et commerce
-                  </button>
-                </div>
-              </Card>
-
-              <Card className="space-y-3">
-                <h3 className="text-base font-bold text-slate-900">3. Suivi du dépôt</h3>
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      ['none', 'Pas encore déposé'],
-                      ['filed', 'Dépôt effectué'],
-                      ['done', 'Marque enregistrée'],
-                    ] as const
-                  ).map(([val, label]) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() =>
-                        updateProject((curr) => ({
-                          ...curr,
-                          ompic: { ...curr.ompic, status: val },
-                        }))
-                      }
-                      className={`min-h-[40px] px-4 rounded-xl border text-sm font-semibold cursor-pointer ${
-                        project.ompic.status === val
-                          ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
-                          : 'border-slate-300 bg-white text-slate-700'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <AlertBanner
-                  tone="warning"
-                  message="Un logo généré par IA n’est pas garanti unique. Lancez toujours la recherche d’antériorité avant de le déposer."
-                />
-              </Card>
-            </div>
-          )}
-
-          {/* STEP 3 */}
-          {activeStep === 3 && (
             <div className="space-y-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -1356,7 +1292,7 @@ export function BrandJourneyPage({
             </div>
           )}
 
-          {/* STEP 4 (only shown when connected to AYLAL Fabric) */}
+          {/* STEP 4 : PRODUITS & CATALOGUE (after template selection) */}
           {activeStep === 4 && (() => {
             const synced = project.syncedProducts || [];
             const isAylalClient = currentUser.clientTier === 'aylal_client';
@@ -1399,24 +1335,26 @@ export function BrandJourneyPage({
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          syncPurchasedProductsFromAylal(currentUser.id);
-                          refresh();
-                        }}
-                      >
-                        <RefreshCw className="w-3.5 h-3.5" />
-                        Synchroniser depuis aylal.com
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => setCustomFormOpen((v) => !v)}
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        Importer mon propre produit
-                      </Button>
+                      {hasAylalFabric ? (
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            syncPurchasedProductsFromAylal(currentUser.id);
+                            refresh();
+                          }}
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          Synchroniser depuis aylal.com
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="saffron"
+                          onClick={() => navigateTo('/orders')}
+                        >
+                          Commander sur AYLAL
+                        </Button>
+                      )}
                     </div>
                   </div>
 
@@ -1449,149 +1387,6 @@ export function BrandJourneyPage({
                         </Button>
                       </div>
                     </div>
-                  )}
-
-                  {/* Custom Product Upload Form (for ANY SaaS user, AYLAL client or not) */}
-                  {customFormOpen && (
-                    <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-bold text-slate-900">
-                          Ajouter / Importer votre propre produit en boutique
-                        </h4>
-                        <button
-                          type="button"
-                          onClick={() => setCustomFormOpen(false)}
-                          className="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
-                        >
-                          Fermer
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                        <label className="block space-y-1 sm:col-span-2">
-                          <span className="text-xs font-semibold text-slate-600">Nom du produit *</span>
-                          <TextInput
-                            value={customName}
-                            onChange={(e) => setCustomName(e.target.value)}
-                            placeholder="ex. Veste Sahara Édition Limitée"
-                          />
-                        </label>
-                        <label className="block space-y-1">
-                          <span className="text-xs font-semibold text-slate-600">Catégorie / Coupe</span>
-                          <select
-                            value={customShape}
-                            onChange={(e) => setCustomShape(e.target.value as ProductShape)}
-                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800"
-                          >
-                            <option value="tee">T-shirt</option>
-                            <option value="hoodie">Hoodie</option>
-                            <option value="polo">Polo</option>
-                            <option value="sweat">Sweatshirt</option>
-                            <option value="jacket">Veste / Blouson</option>
-                            <option value="pants">Pantalon / Jogging</option>
-                            <option value="short">Short</option>
-                          </select>
-                        </label>
-                        <label className="block space-y-1">
-                          <span className="text-xs font-semibold text-slate-600">Couleur principale</span>
-                          <select
-                            value={customColorName}
-                            onChange={(e) => setCustomColorName(e.target.value)}
-                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800"
-                          >
-                            {GARMENT_COLORS.map((c) => (
-                              <option key={c.name} value={c.name}>
-                                {c.name}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                        <label className="block space-y-1">
-                          <span className="text-xs font-semibold text-slate-600">Prix de vente (MAD)</span>
-                          <TextInput
-                            type="number"
-                            min={20}
-                            value={customPrice}
-                            onChange={(e) => setCustomPrice(Math.max(20, Number(e.target.value) || 20))}
-                          />
-                        </label>
-                        <label className="block space-y-1">
-                          <span className="text-xs font-semibold text-slate-600">Stock disponible</span>
-                          <TextInput
-                            type="number"
-                            min={1}
-                            value={customQty}
-                            onChange={(e) => setCustomQty(Math.max(1, Number(e.target.value) || 1))}
-                          />
-                        </label>
-                        <label className="block">
-                          <span className="block text-xs font-semibold text-slate-600 mb-1">
-                            Photo produit (optionnel)
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-100 w-full justify-center">
-                              <Upload className="w-3.5 h-3.5 text-[#0E8C8A]" />
-                              {customImgSrc ? 'Photo chargée ✓' : 'Choisir PNG / JPG'}
-                            </span>
-                            <input
-                              type="file"
-                              accept="image/png,image/jpeg,image/webp"
-                              className="sr-only"
-                              onChange={async (e) => {
-                                const file = e.target.files?.[0];
-                                if (!file) return;
-                                try {
-                                  const src = await readFileAsDataUrl(file);
-                                  setCustomImgSrc(src);
-                                } catch {
-                                  // ignore read failure
-                                }
-                              }}
-                            />
-                          </div>
-                        </label>
-                      </div>
-
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            if (!customName.trim()) {
-                              setCustomFeedback('Indiquez le nom du produit.');
-                              return;
-                            }
-                            const colorObj =
-                              GARMENT_COLORS.find((c) => c.name === customColorName) || GARMENT_COLORS[1];
-                            addCustomStoreProduct(currentUser.id, {
-                              productName: customName,
-                              shape: customShape,
-                              colorName: colorObj.name,
-                              colorHex: colorObj.hex,
-                              retailPriceMad: customPrice,
-                              totalQty: customQty,
-                              customImageSrc: customImgSrc,
-                            });
-                            refresh();
-                            setCustomName('');
-                            setCustomImgSrc(undefined);
-                            setCustomFeedback('Produit personnel ajouté à votre boutique WooCommerce.');
-                            setCustomFormOpen(false);
-                          }}
-                        >
-                          Ajouter à ma boutique
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-
-                  {customFeedback && (
-                    <AlertBanner
-                      tone="success"
-                      message={customFeedback}
-                      onClose={() => setCustomFeedback(null)}
-                    />
                   )}
 
                   {synced.length > 0 && (
@@ -1686,48 +1481,189 @@ export function BrandJourneyPage({
                     </div>
                   )}
                 </Card>
+
+                {/* Pathway B: Own products without AYLAL manufacturing */}
+                <Card className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Sans commande usine AYLAL
+                      </p>
+                      <h3 className="text-base font-bold text-slate-900">
+                        Ajouter vos propres produits en boutique
+                      </h3>
+                      <p className="text-xs text-slate-600 mt-0.5">
+                        Pas encore prêt à lancer une production avec notre usine ? Importez vos articles ici, et testez vos visuels dans le menu Casting & Bibliothèque IA.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        variant={customFormOpen ? 'primary' : 'secondary'}
+                        onClick={() => setCustomFormOpen((v) => !v)}
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        {customFormOpen ? 'Masquer le formulaire' : 'Ajouter un produit'}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => navigateTo('/models')}
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-[#0E8C8A]" />
+                        Casting & Bibliothèque IA
+                      </Button>
+                    </div>
+                  </div>
+
+                  {customFormOpen && (
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-bold text-slate-900">
+                          Ajouter / Importer votre propre produit en boutique
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => setCustomFormOpen(false)}
+                          className="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+                        >
+                          Fermer
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <label className="block space-y-1 sm:col-span-2">
+                          <span className="text-xs font-semibold text-slate-600">Nom du produit *</span>
+                          <TextInput
+                            value={customName}
+                            onChange={(e) => setCustomName(e.target.value)}
+                            placeholder="ex. Veste Sahara Édition Limitée"
+                          />
+                        </label>
+                        <label className="block space-y-1">
+                          <span className="text-xs font-semibold text-slate-600">Catégorie / Coupe</span>
+                          <select
+                            value={customShape}
+                            onChange={(e) => setCustomShape(e.target.value as ProductShape)}
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800"
+                          >
+                            <option value="tee">T-shirt</option>
+                            <option value="hoodie">Hoodie</option>
+                            <option value="polo">Polo</option>
+                            <option value="sweat">Sweatshirt</option>
+                            <option value="jacket">Veste / Blouson</option>
+                            <option value="pants">Pantalon / Jogging</option>
+                            <option value="short">Short</option>
+                          </select>
+                        </label>
+                        <label className="block space-y-1">
+                          <span className="text-xs font-semibold text-slate-600">Couleur principale</span>
+                          <select
+                            value={customColorName}
+                            onChange={(e) => setCustomColorName(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800"
+                          >
+                            {GARMENT_COLORS.map((c) => (
+                              <option key={c.name} value={c.name}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <label className="block space-y-1">
+                          <span className="text-xs font-semibold text-slate-600">Prix de vente (MAD)</span>
+                          <TextInput
+                            type="number"
+                            min={20}
+                            value={customPrice}
+                            onChange={(e) => setCustomPrice(Math.max(20, Number(e.target.value) || 20))}
+                          />
+                        </label>
+                        <label className="block space-y-1">
+                          <span className="text-xs font-semibold text-slate-600">Stock disponible</span>
+                          <TextInput
+                            type="number"
+                            min={1}
+                            value={customQty}
+                            onChange={(e) => setCustomQty(Math.max(1, Number(e.target.value) || 1))}
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="block text-xs font-semibold text-slate-600 mb-1">
+                            Photo produit (optionnel)
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-100 w-full justify-center">
+                              <Upload className="w-3.5 h-3.5 text-[#0E8C8A]" />
+                              {customImgSrc ? 'Photo chargée ✓' : 'Choisir PNG / JPG'}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              className="sr-only"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                try {
+                                  const src = await readFileAsDataUrl(file);
+                                  setCustomImgSrc(src);
+                                } catch {
+                                  // ignore read failure
+                                }
+                              }}
+                            />
+                          </div>
+                        </label>
+                      </div>
+
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            if (!customName.trim()) {
+                              setCustomFeedback('Indiquez le nom du produit.');
+                              return;
+                            }
+                            const colorObj =
+                              GARMENT_COLORS.find((c) => c.name === customColorName) || GARMENT_COLORS[1];
+                            addCustomStoreProduct(currentUser.id, {
+                              productName: customName,
+                              shape: customShape,
+                              colorName: colorObj.name,
+                              colorHex: colorObj.hex,
+                              retailPriceMad: customPrice,
+                              totalQty: customQty,
+                              customImageSrc: customImgSrc,
+                            });
+                            refresh();
+                            setCustomName('');
+                            setCustomImgSrc(undefined);
+                            setCustomFeedback('Produit personnel ajouté à votre boutique WooCommerce.');
+                            setCustomFormOpen(false);
+                          }}
+                        >
+                          Ajouter à ma boutique
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  {customFeedback && (
+                    <AlertBanner
+                      tone="success"
+                      message={customFeedback}
+                      onClose={() => setCustomFeedback(null)}
+                    />
+                  )}
+                </Card>
               </div>
             );
           })()}
 
-          {/* STEP 5 (only shown when connected to AYLAL Fabric) */}
-          {activeStep === 5 && (
-            <div className="space-y-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Étape {activeStepPos} sur {totalStepsCount}
-                </p>
-                <h2 className="text-2xl font-extrabold text-slate-900">
-                  Visualiser sa marque sur les produits
-                </h2>
-                <p className="text-sm text-slate-600 mt-1">
-                  Posez votre logo ou votre motif sublimation directement sur nos mannequins IA AYLAL.
-                </p>
-              </div>
-
-              <GarmentSimulator
-                brandProject={project}
-                products={products}
-                onUpdateProject={updateProject}
-                onGoToProducts={() => setStep(4)}
-                onSaveSimulation={(p) => {
-                  saveSimulationSnapshot(currentUser.id, {
-                    productId: p.id,
-                    productName: p.name,
-                    mode: p.mode,
-                    colorName: p.mode === 'sublimation' ? null : project.sim.colorName,
-                    colorHex: project.sim.colorHex,
-                    zone: project.sim.zone,
-                    mannequinId: project.sim.manId,
-                  });
-                  refresh();
-                }}
-              />
-            </div>
-          )}
-
-          {/* STEP 6 */}
-          {activeStep === 6 && (() => {
+          {/* STEP 3 : THEME */}
+          {activeStep === 3 && (() => {
             const themeCategories = [
               'Tous',
               ...Array.from(new Set(STUDIO_THEMES.map((t) => t.fashionCategory).filter((c): c is string => Boolean(c)))),
@@ -1855,92 +1791,408 @@ export function BrandJourneyPage({
             );
           })()}
 
-          {/* STEP 7 */}
-          {activeStep === 7 && (
-            <div className="space-y-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Étape {activeStepPos} sur {totalStepsCount}
-                </p>
-                <h2 className="text-2xl font-extrabold text-slate-900">Choisir l’hébergement</h2>
-                <p className="text-sm text-slate-600 mt-1">
-                  WordPress, WooCommerce, certificat SSL et sauvegardes installés et gérés par AYLAL.
-                </p>
-              </div>
+          {/* STEP 5 : PAYMENT METHODS (COD INCLUDED + CMI / STRIPE EXTRA FEES + BUNDLE + CUSTOM GATEWAY QUOTE) */}
+          {activeStep === 5 && (() => {
+            const mr = project.moroccoReadiness || {
+              codEnabled: true,
+              cmiEnabled: false,
+              stripeEnabled: false,
+              paymentBundleSelected: false,
+              whatsappConfirmEnabled: true,
+            };
+            const cmiOn = Boolean(mr.cmiEnabled);
+            const stripeOn = Boolean(mr.stripeEnabled);
+            const bundleOn = Boolean(mr.paymentBundleSelected) || (cmiOn && stripeOn);
+            const waOn = Boolean(mr.whatsappConfirmEnabled);
+            const paymentSummary = calculatePaymentSetupMad(project);
+            const customGw = mr.customGateway;
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {HOSTING_PLANS.map((plan, idx) => {
-                  const chosen = project.hostingPlanId === plan.id;
-                  const isRecommended = idx === 1;
-                  return (
-                    <Card
-                      key={plan.id}
-                      className={`flex flex-col justify-between space-y-4 ${
-                        chosen
-                          ? 'border-[#0E8C8A] ring-2 ring-[#0E8C8A]/20'
-                          : isRecommended
-                            ? 'border-slate-300'
-                            : ''
+            const toggleCmi = () => {
+              const nextCmi = !cmiOn;
+              updateProject((curr) => ({
+                ...curr,
+                moroccoReadiness: {
+                  ...mr,
+                  codEnabled: true,
+                  cmiEnabled: nextCmi,
+                  stripeEnabled: Boolean(curr.moroccoReadiness?.stripeEnabled),
+                  paymentBundleSelected: nextCmi && Boolean(curr.moroccoReadiness?.stripeEnabled),
+                  whatsappConfirmEnabled: curr.moroccoReadiness?.whatsappConfirmEnabled ?? true,
+                  customGateway: curr.moroccoReadiness?.customGateway,
+                },
+              }));
+            };
+
+            const toggleStripe = () => {
+              const nextStripe = !stripeOn;
+              updateProject((curr) => ({
+                ...curr,
+                moroccoReadiness: {
+                  ...mr,
+                  codEnabled: true,
+                  cmiEnabled: Boolean(curr.moroccoReadiness?.cmiEnabled),
+                  stripeEnabled: nextStripe,
+                  paymentBundleSelected: Boolean(curr.moroccoReadiness?.cmiEnabled) && nextStripe,
+                  whatsappConfirmEnabled: curr.moroccoReadiness?.whatsappConfirmEnabled ?? true,
+                  customGateway: curr.moroccoReadiness?.customGateway,
+                },
+              }));
+            };
+
+            const selectFullBundle = () => {
+              const nextState = !bundleOn;
+              updateProject((curr) => ({
+                ...curr,
+                moroccoReadiness: {
+                  ...mr,
+                  codEnabled: true,
+                  cmiEnabled: nextState,
+                  stripeEnabled: nextState,
+                  paymentBundleSelected: nextState,
+                  whatsappConfirmEnabled: curr.moroccoReadiness?.whatsappConfirmEnabled ?? true,
+                  customGateway: curr.moroccoReadiness?.customGateway,
+                },
+              }));
+            };
+
+            return (
+              <div className="space-y-4">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Étape {activeStepPos} sur {totalStepsCount}
+                  </p>
+                  <h2 className="text-2xl font-extrabold text-slate-900">
+                    Méthodes de paiement de votre boutique
+                  </h2>
+                  <p className="text-sm text-slate-600 mt-1">
+                    Le paiement à la livraison (COD) est inclus gratuitement par défaut. Ajoutez CMI Maroc ou Stripe en option, choisissez le Pack Complet avantageux, ou demandez un devis pour une passerelle sur mesure.
+                  </p>
+                </div>
+
+                {/* 1. Default Included: COD */}
+                <Card className="border-emerald-200 bg-emerald-50/45 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <Banknote className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="text-base font-bold text-slate-900">
+                            Paiement à la livraison (COD)
+                          </h3>
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-600 text-white">
+                            Inclus par défaut · 0 MAD
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-600 mt-0.5">
+                          Activé automatiquement sur toutes les boutiques AYLAL Studio pour encaisser en espèces partout au Maroc.
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateProject((curr) => ({
+                          ...curr,
+                          moroccoReadiness: {
+                            ...mr,
+                            codEnabled: true,
+                            whatsappConfirmEnabled: !waOn,
+                          },
+                        }))
+                      }
+                      className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                        waOn
+                          ? 'border-[#0E8C8A] bg-white text-[#073938]'
+                          : 'border-slate-300 bg-white text-slate-600'
                       }`}
                     >
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-lg font-bold text-slate-900">{plan.name}</h3>
-                          {isRecommended && (
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#E6F4F3] text-[#073938]">
-                              Recommandé
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-2xl font-extrabold tabular-nums text-[#0E8C8A] mt-2">
-                          {formatMad(plan.priceMad)}{' '}
-                          <span className="text-xs font-normal text-slate-500">/ mois</span>
-                        </p>
-                        <ul className="mt-4 space-y-2 text-xs text-slate-700">
-                          {plan.features.map((feat) => (
-                            <li key={feat} className="flex items-center gap-2">
-                              <Check className="w-3.5 h-3.5 text-[#0E8C8A] shrink-0" />
-                              <span>{feat}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <Button
-                        fullWidth
-                        variant={chosen ? 'primary' : 'secondary'}
-                        onClick={() =>
-                          updateProject((curr) => ({
-                            ...curr,
-                            hostingPlanId: chosen ? null : plan.id,
-                          }))
-                        }
-                      >
-                        {chosen ? 'Choisi ✓' : 'Choisir'}
-                      </Button>
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+                      Confirmation WhatsApp COD : {waOn ? 'Activée ✓' : 'Désactivée'}
+                    </button>
+                  </div>
+                </Card>
 
-          {/* STEP 8 */}
-          {activeStep === 8 && (() => {
+                {/* 2. Paid Gateways + Bundle Package */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                  {/* CMI Maroc */}
+                  <Card
+                    className={`flex flex-col justify-between space-y-4 ${
+                      cmiOn ? 'border-[#0E8C8A] ring-2 ring-[#0E8C8A]/20' : ''
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
+                          <CreditCard className="w-4 h-4 text-[#0E8C8A]" />
+                        </div>
+                        <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                          Option Maroc
+                        </span>
+                      </div>
+                      <h3 className="text-base font-bold text-slate-900">CMI Maroc (Cartes locales)</h3>
+                      <p className="text-2xl font-extrabold tabular-nums text-[#0E8C8A]">
+                        +{formatMad(PAYMENT_GATEWAY_PRICING.cmiMad)}{' '}
+                        <span className="text-xs font-normal text-slate-500">frais d’intégration</span>
+                      </p>
+                      <p className="text-xs text-slate-600">
+                        Plugin officiel CMI WooCommerce, validation 3D Secure et encaissement direct en dirhams (MAD) sur votre compte bancaire marocain.
+                      </p>
+                    </div>
+                    <Button
+                      fullWidth
+                      variant={cmiOn ? 'primary' : 'secondary'}
+                      onClick={toggleCmi}
+                    >
+                      {cmiOn ? 'CMI sélectionné ✓' : 'Ajouter CMI'}
+                    </Button>
+                  </Card>
+
+                  {/* Stripe International */}
+                  <Card
+                    className={`flex flex-col justify-between space-y-4 ${
+                      stripeOn ? 'border-[#0E8C8A] ring-2 ring-[#0E8C8A]/20' : ''
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
+                          <CreditCard className="w-4 h-4 text-[#1F2A4D]" />
+                        </div>
+                        <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700">
+                          International
+                        </span>
+                      </div>
+                      <h3 className="text-base font-bold text-slate-900">Stripe (Visa · Apple Pay)</h3>
+                      <p className="text-2xl font-extrabold tabular-nums text-[#0E8C8A]">
+                        +{formatMad(PAYMENT_GATEWAY_PRICING.stripeMad)}{' '}
+                        <span className="text-xs font-normal text-slate-500">frais d’intégration</span>
+                      </p>
+                      <p className="text-xs text-slate-600">
+                        Encaissez vos clients en Europe, Amérique et Golfe par carte internationale, Apple Pay et Google Pay en multi-devises.
+                      </p>
+                    </div>
+                    <Button
+                      fullWidth
+                      variant={stripeOn ? 'primary' : 'secondary'}
+                      onClick={toggleStripe}
+                    >
+                      {stripeOn ? 'Stripe sélectionné ✓' : 'Ajouter Stripe'}
+                    </Button>
+                  </Card>
+
+                  {/* All-in-one Pack: COD + CMI + Stripe */}
+                  <Card
+                    className={`flex flex-col justify-between space-y-4 ${
+                      bundleOn
+                        ? 'border-[#0E8C8A] ring-2 ring-[#0E8C8A]/25 bg-[#E6F4F3]/40'
+                        : 'border-[#E8A33D]/60 bg-[#FFFBF2]'
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="w-9 h-9 rounded-xl bg-[#0E8C8A] text-white flex items-center justify-center">
+                          <PackageCheck className="w-4 h-4" />
+                        </div>
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#E8A33D] text-slate-900">
+                          Pack Complet · -230 MAD
+                        </span>
+                      </div>
+                      <h3 className="text-base font-bold text-slate-900">
+                        Pack COD + CMI + Stripe
+                      </h3>
+                      <div className="flex items-baseline gap-2">
+                        <p className="text-2xl font-extrabold tabular-nums text-[#0E8C8A]">
+                          +{formatMad(PAYMENT_GATEWAY_PRICING.bundleMad)}
+                        </p>
+                        <span className="text-xs text-slate-400 line-through tabular-nums">
+                          {formatMad(PAYMENT_GATEWAY_PRICING.cmiMad + PAYMENT_GATEWAY_PRICING.stripeMad)}
+                        </span>
+                      </div>
+                      <ul className="space-y-1 text-xs text-slate-700 pt-1">
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-[#0E8C8A] shrink-0" />
+                          <span>COD + Confirmation WhatsApp inclus</span>
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-[#0E8C8A] shrink-0" />
+                          <span>Passerelle CMI Maroc configurée</span>
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-[#0E8C8A] shrink-0" />
+                          <span>Passerelle Stripe internationale configurée</span>
+                        </li>
+                      </ul>
+                      <p className="text-[11px] text-slate-500">
+                        Hors passerelles sur mesure (sur devis ci-dessous).
+                      </p>
+                    </div>
+                    <Button
+                      fullWidth
+                      variant={bundleOn ? 'primary' : 'saffron'}
+                      onClick={selectFullBundle}
+                    >
+                      {bundleOn ? 'Pack Complet activé ✓' : 'Choisir le Pack Complet'}
+                    </Button>
+                  </Card>
+                </div>
+
+                {/* Live summary bar of selected payment fee */}
+                <Card className="bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Configuration sélectionnée
+                    </p>
+                    <p className="text-sm font-bold text-slate-900 mt-0.5">{paymentSummary.label}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs text-slate-500">Frais d’intégration au lancement</p>
+                    <p className="text-lg font-extrabold tabular-nums text-[#0E8C8A]">
+                      {paymentSummary.priceMad === 0 ? '0 MAD (Gratuit)' : `+${formatMad(paymentSummary.priceMad)}`}
+                    </p>
+                  </div>
+                </Card>
+
+                {/* 3. Custom Gateway (Excluded from Bundle — Quotation & Discussion with Team) */}
+                <Card className="space-y-4 border-slate-300">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-base font-bold text-slate-900">
+                          Passerelle de paiement sur mesure (Custom Gateway)
+                        </h3>
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900">
+                          Hors Pack · Sur devis
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 mt-1">
+                        Besoin de Payzone, PayPal, Tabby, Tamara, PayExpress ou d’une API bancaire dédiée ? Non inclus dans le Pack Complet : demandez un devis personnalisé pour en discuter avec notre équipe technique.
+                      </p>
+                    </div>
+                    {customGw?.requested && customGw.quoteRef && (
+                      <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-[#E6F4F3] text-[#073938]">
+                        Devis {customGw.quoteRef} · En attente d’échange
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <label className="block space-y-1">
+                      <span className="text-xs font-semibold text-slate-600">
+                        Passerelle souhaitée *
+                      </span>
+                      <TextInput
+                        value={gwName}
+                        onChange={(e) => setGwName(e.target.value)}
+                        placeholder="ex. Payzone, PayPal, Tabby, API banque…"
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className="text-xs font-semibold text-slate-600">
+                        Devises / Marchés cibles
+                      </span>
+                      <TextInput
+                        value={gwCurrencies}
+                        onChange={(e) => setGwCurrencies(e.target.value)}
+                        placeholder="ex. MAD, EUR, USD, AED"
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className="text-xs font-semibold text-slate-600">
+                        Téléphone / WhatsApp *
+                      </span>
+                      <TextInput
+                        value={gwPhone}
+                        onChange={(e) => setGwPhone(e.target.value)}
+                        placeholder="+212 6 XX XX XX XX"
+                      />
+                    </label>
+                  </div>
+
+                  <label className="block space-y-1">
+                    <span className="text-xs font-semibold text-slate-600">
+                      Détails techniques ou besoins spécifiques (optionnel)
+                    </span>
+                    <textarea
+                      rows={2}
+                      value={gwNotes}
+                      onChange={(e) => setGwNotes(e.target.value)}
+                      placeholder="Ex. Paiement en 3x sans frais, compte marchand déjà ouvert, documentation API disponible…"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0E8C8A]"
+                    />
+                  </label>
+
+                  {gwFeedback && (
+                    <AlertBanner
+                      tone={gwFeedback.tone === 'success' ? 'success' : 'error'}
+                      message={gwFeedback.msg}
+                      onClose={() => setGwFeedback(null)}
+                    />
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        const res = requestCustomGatewayQuote(currentUser.id, {
+                          gatewayName: gwName,
+                          currencies: gwCurrencies,
+                          phone: gwPhone,
+                          notes: gwNotes,
+                        });
+                        if (!res.ok) {
+                          setGwFeedback({
+                            tone: 'error',
+                            msg: res.error || 'Vérifiez les champs requis.',
+                          });
+                          return;
+                        }
+                        refresh();
+                        setGwFeedback({
+                          tone: 'success',
+                          msg: `Demande de devis ${res.data?.ref} enregistrée. L’équipe technique AYLAL vous contactera pour chiffrer et planifier l’intégration.`,
+                        });
+                      }}
+                    >
+                      <MessageSquare className="w-4 h-4 text-[#0E8C8A]" />
+                      {customGw?.requested
+                        ? 'Mettre à jour ma demande de devis'
+                        : 'Demander un devis & discuter avec l’équipe'}
+                    </Button>
+
+                    <a
+                      href={`https://wa.me/212708177717?text=${encodeURIComponent(
+                        `Bonjour l'équipe AYLAL Studio, je souhaite un devis pour une passerelle de paiement sur mesure (${gwName || 'Custom Gateway'}) pour ma marque ${project.brandName}.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] text-white text-xs font-bold hover:opacity-95"
+                    >
+                      <PhoneCall className="w-3.5 h-3.5" />
+                      Discuter sur WhatsApp avec l’équipe
+                    </a>
+                  </div>
+                </Card>
+              </div>
+            );
+          })()}
+
+          {/* STEP 6 : HOSTING PLAN & LAUNCH STORE */}
+          {activeStep === 6 && (() => {
             const { lines, totalMad } = calculateLaunchTotalMad(project);
+            const paymentSetup = calculatePaymentSetupMad(project);
             const missing: string[] = [];
             if (!project.domains.length) missing.push('domaine (étape 1)');
-            if (project.selectedLogoIndex < 0) missing.push('logo (étape 3)');
-            if (hasAylalFabric && !project.selectedProductIds.length && !(project.syncedProducts || []).length) {
-              missing.push('produits (étape 4)');
-            }
-            if (!project.themeId) missing.push('thème');
-            if (!project.hostingPlanId) missing.push('hébergement');
+            if (project.selectedLogoIndex < 0) missing.push('logo (étape 2)');
+            if (!project.themeId) missing.push('thème (étape 3)');
+            if (!project.hostingPlanId) missing.push('hébergement (ci-dessous)');
             const isLaunched = Boolean(project.launch?.finished);
 
             const summaryRows: Array<{ label: string; value: string; ready: boolean; targetStep: number }> = [
               { label: 'Marque', value: project.brandName, ready: true, targetStep: 1 },
               {
-                label: 'Domaines',
+                label: 'Domaines (Namecheap / Registrar.ma)',
                 value: project.domains.length
                   ? `${project.domains[0].name}${project.domains[0].tld}`
                   : 'À choisir',
@@ -1948,50 +2200,42 @@ export function BrandJourneyPage({
                 targetStep: 1,
               },
               {
-                label: 'OMPIC',
-                value: project.ompic.searched ? 'Recherche effectuée' : 'Recommandé',
-                ready: project.ompic.searched,
-                targetStep: 2,
-              },
-              {
                 label: 'Logo',
                 value: selectedLogo ? selectedLogo.label : 'À ajouter',
                 ready: project.selectedLogoIndex >= 0,
-                targetStep: 3,
+                targetStep: 2,
               },
-              ...(hasAylalFabric
-                ? [
-                    {
-                      label: 'Produits & Sync aylal.com',
-                      value: `${(project.syncedProducts || []).filter((s) => s.publishedToStore).length} produit(s) synchronisé(s) en boutique`,
-                      ready: (project.syncedProducts || []).length > 0 || project.selectedProductIds.length > 0,
-                      targetStep: 4,
-                    },
-                    {
-                      label: 'Simulations',
-                      value: `${project.sim.saved.length} enregistrée(s)`,
-                      ready: project.sim.saved.length > 0,
-                      targetStep: 5,
-                    },
-                  ]
-                : [
-                    {
-                      label: 'Catalogue produits',
-                      value: 'À connecter à aylal.com Fabric après lancement',
-                      ready: true,
-                      targetStep: 1,
-                    },
-                  ]),
               {
-                label: 'Thème',
+                label: 'Thème WooCommerce',
                 value: STUDIO_THEMES.find((t) => t.id === project.themeId)?.name || 'À choisir',
                 ready: Boolean(project.themeId),
-                targetStep: 6,
+                targetStep: 3,
               },
               {
-                label: 'Hébergement',
-                value: HOSTING_PLANS.find((p) => p.id === project.hostingPlanId)?.name || 'À choisir',
-                ready: Boolean(project.hostingPlanId),
+                label: 'Produits & Visuels IA',
+                value:
+                  (project.syncedProducts || []).length > 0
+                    ? `${(project.syncedProducts || []).filter((s) => s.publishedToStore).length} produit(s) en boutique`
+                    : project.sim.saved.length > 0
+                      ? 'Visuels mannequin prêts'
+                      : 'Optionnel (ajoutable après lancement)',
+                ready: true,
+                targetStep: 4,
+              },
+              {
+                label: 'Méthodes de paiement',
+                value: project.moroccoReadiness?.customGateway?.requested
+                  ? `${paymentSetup.label} · Devis ${project.moroccoReadiness.customGateway.quoteRef || 'en cours'}`
+                  : paymentSetup.label,
+                ready: true,
+                targetStep: 5,
+              },
+              {
+                label: 'OMPIC & Cabinet comptable (étape 7)',
+                value: project.ompic.consultationRequested
+                  ? `Consultation ${project.ompic.consultationRef || 'demandée'}`
+                  : 'À planifier à l’étape 7',
+                ready: Boolean(project.ompic.consultationRequested || project.ompic.status === 'done'),
                 targetStep: 7,
               },
             ];
@@ -2002,12 +2246,67 @@ export function BrandJourneyPage({
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Étape {activeStepPos} sur {totalStepsCount}
                   </p>
-                  <h2 className="text-2xl font-extrabold text-slate-900">Lancer la boutique</h2>
+                  <h2 className="text-2xl font-extrabold text-slate-900">
+                    Hébergement WooCommerce & Lancement
+                  </h2>
                   <p className="text-sm text-slate-600 mt-1">
-                    {hasAylalFabric
-                      ? 'L’agent IA assemble vos choix et met votre boutique WooCommerce en ligne.'
-                      : 'Studio AYLAL configure votre nom de domaine, votre hébergement et votre boutique WooCommerce. Vous pourrez ensuite connecter aylal.com Fabric pour commander vos produits.'}
+                    Sélectionnez votre formule d’hébergement managé puis déployez votre boutique avant de passer à l’enregistrement OMPIC (étape 7).
                   </p>
+                </div>
+
+                {/* Hosting Plan Picker */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {HOSTING_PLANS.map((plan, idx) => {
+                    const chosen = project.hostingPlanId === plan.id;
+                    const isRecommended = idx === 1;
+                    return (
+                      <Card
+                        key={plan.id}
+                        className={`flex flex-col justify-between space-y-4 ${
+                          chosen
+                            ? 'border-[#0E8C8A] ring-2 ring-[#0E8C8A]/20'
+                            : isRecommended
+                              ? 'border-slate-300'
+                              : ''
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="text-lg font-bold text-slate-900">{plan.name}</h3>
+                            {isRecommended && (
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#E6F4F3] text-[#073938]">
+                                Recommandé
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-2xl font-extrabold tabular-nums text-[#0E8C8A] mt-2">
+                            {formatMad(plan.priceMad)}{' '}
+                            <span className="text-xs font-normal text-slate-500">/ mois</span>
+                          </p>
+                          <ul className="mt-4 space-y-2 text-xs text-slate-700">
+                            {plan.features.map((feat) => (
+                              <li key={feat} className="flex items-center gap-2">
+                                <Check className="w-3.5 h-3.5 text-[#0E8C8A] shrink-0" />
+                                <span>{feat}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        <Button
+                          fullWidth
+                          variant={chosen ? 'primary' : 'secondary'}
+                          onClick={() =>
+                            updateProject((curr) => ({
+                              ...curr,
+                              hostingPlanId: chosen ? null : plan.id,
+                            }))
+                          }
+                        >
+                          {chosen ? 'Choisi ✓' : 'Choisir'}
+                        </Button>
+                      </Card>
+                    );
+                  })}
                 </div>
 
                 <Card className="space-y-2">
@@ -2124,7 +2423,7 @@ export function BrandJourneyPage({
                       <AlertBanner
                         tone="success"
                         title={`Boutique prête : ${project.launch.url}`}
-                        message="Votre nom de domaine, votre hébergement et votre boutique WooCommerce sont configurés. Connectez maintenant AYLAL Fabric pour commander vos produits."
+                        message="Passez maintenant à l’étape 7 pour lancer l’enregistrement OMPIC avec nos cabinets comptables partenaires."
                       />
                     )}
                   </Card>
@@ -2144,13 +2443,13 @@ export function BrandJourneyPage({
                   <Card className="border-[#0E8C8A]/35 bg-[#E6F4F3]/40 flex flex-wrap items-center justify-between gap-4">
                     <div className="space-y-1 max-w-xl">
                       <p className="text-xs font-bold uppercase tracking-wider text-[#0E8C8A]">
-                        Étape suivante · Connexion aylal.com
+                        Déjà client sur aylal.com ?
                       </p>
                       <h3 className="text-base font-extrabold text-slate-900">
-                        Commandez sur aylal.com, puis connectez votre compte AYLAL
+                        Connectez votre compte aylal.com pour importer vos commandes
                       </h3>
                       <p className="text-xs text-slate-600">
-                        Parcourez le catalogue directement sur <strong>aylal.com</strong> pour passer votre commande usine. Une fois la commande livrée, connectez votre compte AYLAL ici (comme avec Google) pour synchroniser automatiquement vos produits vers votre boutique.
+                        Si vous possédez déjà un compte client sur <strong>aylal.com</strong>, liez-le ici pour synchroniser vos commandes livrées vers votre boutique.
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -2170,6 +2469,256 @@ export function BrandJourneyPage({
               </div>
             );
           })()}
+
+          {/* STEP 7 : OMPIC & ACCOUNTANT PARTNER CONSULTATION (LAST STEP) */}
+          {activeStep === 7 && (
+            <div className="space-y-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Étape {activeStepPos} sur {totalStepsCount} · Dernière étape
+                </p>
+                <h2 className="text-2xl font-extrabold text-slate-900">
+                  Enregistrement OMPIC & Consultation Cabinet Comptable
+                </h2>
+                <p className="text-sm text-slate-600 mt-1">
+                  Le dépôt de marque à l’OMPIC et la création juridique nécessitent un accompagnement personnalisé. Vérifiez votre nom et sollicitez nos cabinets comptables partenaires au Maroc.
+                </p>
+              </div>
+
+              <Card className="space-y-3">
+                <h3 className="text-base font-bold text-slate-900">1. Recherche d’antériorité DirectInfo (OMPIC)</h3>
+                <p className="text-sm text-slate-600">
+                  Vérifiez qu’aucune marque proche n’est déjà déposée pour « {project.brandName} ».
+                </p>
+                <div className="flex flex-wrap gap-3 items-center">
+                  <a
+                    href="https://www.directinfo.ma"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E8C8A] text-white text-sm font-semibold hover:bg-[#0A6E6C]"
+                  >
+                    Ouvrir DirectInfo (OMPIC)
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateProject((curr) => ({
+                        ...curr,
+                        ompic: { ...curr.ompic, searched: !curr.ompic.searched },
+                      }))
+                    }
+                    className={`min-h-[40px] px-4 rounded-xl border text-sm font-semibold cursor-pointer ${
+                      project.ompic.searched
+                        ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
+                        : 'border-slate-300 bg-white text-slate-700'
+                    }`}
+                  >
+                    {project.ompic.searched ? '✓ Recherche effectuée' : 'Marquer la recherche effectuée'}
+                  </button>
+                </div>
+              </Card>
+
+              <Card className="space-y-3">
+                <h3 className="text-base font-bold text-slate-900">2. Classes Nice & Statut du dépôt</h3>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateProject((curr) => ({
+                        ...curr,
+                        ompic: { ...curr.ompic, class25: !curr.ompic.class25 },
+                      }))
+                    }
+                    className={`min-h-[40px] px-4 rounded-xl border text-sm font-semibold cursor-pointer ${
+                      project.ompic.class25
+                        ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
+                        : 'border-slate-300 bg-white text-slate-700'
+                    }`}
+                  >
+                    Classe 25 · Vêtements & Textile
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateProject((curr) => ({
+                        ...curr,
+                        ompic: { ...curr.ompic, class35: !curr.ompic.class35 },
+                      }))
+                    }
+                    className={`min-h-[40px] px-4 rounded-xl border text-sm font-semibold cursor-pointer ${
+                      project.ompic.class35
+                        ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
+                        : 'border-slate-300 bg-white text-slate-700'
+                    }`}
+                  >
+                    Classe 35 · Boutique & E-commerce
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                  {(
+                    [
+                      ['none', 'Pas encore déposé'],
+                      ['filed', 'Dépôt effectué'],
+                      ['done', 'Marque enregistrée'],
+                    ] as const
+                  ).map(([val, label]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() =>
+                        updateProject((curr) => ({
+                          ...curr,
+                          ompic: { ...curr.ompic, status: val },
+                        }))
+                      }
+                      className={`min-h-[38px] px-3.5 rounded-xl border text-xs font-semibold cursor-pointer ${
+                        project.ompic.status === val
+                          ? 'border-[#0E8C8A] bg-[#E6F4F3] text-[#073938]'
+                          : 'border-slate-300 bg-white text-slate-700'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </Card>
+
+              <Card className="border-[#0E8C8A]/35 bg-[#F9FBFB] space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0E8C8A]">
+                      <Building2 className="w-4 h-4" />
+                      <span>Consultation Partenaires Comptables AYLAL</span>
+                    </div>
+                    <h3 className="text-lg font-extrabold text-slate-900 mt-1">
+                      Confiez vos démarches OMPIC & création d’entreprise à nos partenaires
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      Notre équipe transmet votre dossier « <strong>{project.brandName}</strong> » à notre cabinet comptable partenaire pour la prise en charge complète (certificat négatif, dépôt OMPIC, statuts, RC/ICE).
+                    </p>
+                  </div>
+                  {project.ompic.consultationRequested && (
+                    <span className="text-xs font-mono font-bold px-3 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+                      Dossier {project.ompic.consultationRef} · Transmis ✓
+                    </span>
+                  )}
+                </div>
+
+                {consultFeedback && (
+                  <AlertBanner
+                    tone={consultFeedback.tone}
+                    message={consultFeedback.msg}
+                    onClose={() => setConsultFeedback(null)}
+                  />
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="block space-y-1 sm:col-span-2">
+                    <span className="text-xs font-semibold text-slate-700">
+                      Prestation souhaitée
+                    </span>
+                    <select
+                      value={consultService}
+                      onChange={(e) =>
+                        setConsultService(
+                          e.target.value as
+                            | 'ompic_only'
+                            | 'sarl_ompic'
+                            | 'auto_entrepreneur_ompic'
+                            | 'full_pack'
+                        )
+                      }
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
+                    >
+                      <option value="ompic_only">Dépôt de marque OMPIC uniquement (Classes 25 & 35)</option>
+                      <option value="sarl_ompic">Création SARL / SARL AU + Dépôt OMPIC</option>
+                      <option value="auto_entrepreneur_ompic">Statut Auto-entrepreneur + Protection marque OMPIC</option>
+                      <option value="full_pack">Pack Complet (Société + Comptabilité annuelle + OMPIC)</option>
+                    </select>
+                  </label>
+
+                  <label className="block space-y-1">
+                    <span className="text-xs font-semibold text-slate-700">Ville au Maroc *</span>
+                    <TextInput
+                      value={consultCity}
+                      onChange={(e) => setConsultCity(e.target.value)}
+                      placeholder="Casablanca, Rabat, Tanger..."
+                    />
+                  </label>
+
+                  <label className="block space-y-1">
+                    <span className="text-xs font-semibold text-slate-700">Téléphone / WhatsApp *</span>
+                    <TextInput
+                      value={consultPhone}
+                      onChange={(e) => setConsultPhone(e.target.value)}
+                      placeholder="+212 6 XX XX XX XX"
+                    />
+                  </label>
+
+                  <label className="block space-y-1 sm:col-span-2">
+                    <span className="text-xs font-semibold text-slate-700">
+                      Précisions pour le cabinet comptable (optionnel)
+                    </span>
+                    <TextInput
+                      value={consultNotes}
+                      onChange={(e) => setConsultNotes(e.target.value)}
+                      placeholder="ex. Associer 2 gérants, besoin de conseil fiscal e-commerce..."
+                    />
+                  </label>
+                </div>
+
+                <div className="rounded-xl bg-white border border-slate-200 p-3 text-xs text-slate-600 flex items-start gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-[#0E8C8A] shrink-0 mt-0.5" />
+                  <span>
+                    Un logo généré par IA doit toujours faire l’objet d’une vérification d’antériorité OMPIC avant le dépôt définitif. Le cabinet partenaire valide avec vous les classes avant soumission.
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    onClick={() => {
+                      const res = requestAccountantConsultation(currentUser.id, {
+                        service: consultService,
+                        city: consultCity,
+                        phone: consultPhone,
+                        notes: consultNotes,
+                      });
+                      if (!res.ok) {
+                        setConsultFeedback({
+                          tone: 'error',
+                          msg: res.error || 'Vérifiez vos coordonnées.',
+                        });
+                        return;
+                      }
+                      refresh();
+                      setConsultFeedback({
+                        tone: 'success',
+                        msg: `Demande ${res.data?.ref} enregistrée. AYLAL met en relation votre marque avec son cabinet comptable partenaire sous 24h ouvrées.`,
+                      });
+                    }}
+                  >
+                    <PhoneCall className="w-4 h-4" />
+                    {project.ompic.consultationRequested
+                      ? 'Mettre à jour ma demande de consultation'
+                      : 'Demander une consultation comptable partenaire'}
+                  </Button>
+                  <a
+                    href={`https://wa.me/212708177717?text=${encodeURIComponent(
+                      `Bonjour AYLAL, je souhaite une consultation OMPIC & comptable pour ma marque "${project.brandName}" (${consultCity}).`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 hover:bg-slate-50"
+                  >
+                    Contacter via WhatsApp
+                    <ExternalLink className="w-3.5 h-3.5 text-[#0E8C8A]" />
+                  </a>
+                </div>
+              </Card>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
             {activeStepPos > 1 ? (
@@ -2200,7 +2749,6 @@ export function BrandJourneyPage({
               <span />
             )}
           </div>
-        </div>
       </div>
 
       <Modal

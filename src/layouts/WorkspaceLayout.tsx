@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Bell,
+  Calculator,
   Camera,
+  ChevronDown,
+  ChevronRight,
   CreditCard,
   Globe,
   LayoutDashboard,
@@ -15,6 +18,7 @@ import {
   ShoppingBag,
   Sparkles,
   User as UserIcon,
+  UserCheck,
   Users,
   Wallet,
   X,
@@ -44,6 +48,15 @@ export function WorkspaceLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const isModelsSection =
+    activeRoute === '/models' || activeRoute === '/models/aylal' || activeRoute === '/models/custom';
+  const [modelsMenuOpen, setModelsMenuOpen] = useState(isModelsSection);
+
+  useEffect(() => {
+    if (isModelsSection) {
+      setModelsMenuOpen(true);
+    }
+  }, [isModelsSection]);
 
   if (!currentUser) return null;
 
@@ -58,10 +71,11 @@ export function WorkspaceLayout({
       route: '/brand',
       label: t('navBrand'),
       icon: <Palette className="w-4 h-4" />,
-      badge: hasAylalFabric ? '8 étapes' : '6 étapes',
+      badge: '7 étapes',
     },
     { route: '/models', label: t('navModels'), icon: <Users className="w-4 h-4" /> },
     { route: '/store', label: t('navStore'), icon: <ShoppingBag className="w-4 h-4" /> },
+    { route: '/store/margin', label: 'Simulateur de marge COD', icon: <Calculator className="w-4 h-4" /> },
     { route: '/shooting', label: t('navShooting'), icon: <Camera className="w-4 h-4" /> },
     { route: '/social', label: t('navSocial'), icon: <Share2 className="w-4 h-4" /> },
     {
@@ -123,6 +137,86 @@ export function WorkspaceLayout({
 
       <nav className="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Menu client AYLAL">
         {navItems.map((item) => {
+          if (item.route === '/models') {
+            const parentActive = activeRoute === '/models';
+            const aylalActive = activeRoute === '/models/aylal';
+            const customActive = activeRoute === '/models/custom';
+            return (
+              <div key={item.route} className="space-y-1">
+                <div
+                  className={`w-full flex items-center justify-between rounded-xl text-sm font-medium transition-colors ${
+                    parentActive
+                      ? 'bg-[#0E8C8A] text-white shadow-sm'
+                      : aylalActive || customActive
+                        ? 'bg-white/15 text-white'
+                        : 'text-teal-100/85 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModelsMenuOpen(true);
+                      navigateTo('/models');
+                      onSelect?.();
+                    }}
+                    className="flex-1 flex items-center gap-2.5 px-3 py-2.5 min-w-0 cursor-pointer text-left"
+                  >
+                    <span className="shrink-0">{item.icon}</span>
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModelsMenuOpen((prev) => !prev)}
+                    className="px-2 py-2.5 text-teal-100/80 hover:text-white cursor-pointer shrink-0"
+                    aria-label={modelsMenuOpen ? 'Réduire Casting & Bibliothèque IA' : 'Déplier Casting & Bibliothèque IA'}
+                    aria-expanded={modelsMenuOpen}
+                  >
+                    {modelsMenuOpen ? (
+                      <ChevronDown className="w-4 h-4" />
+                    ) : (
+                      <ChevronRight className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+
+                {modelsMenuOpen && (
+                  <div className="pl-3 space-y-0.5 border-l border-white/15 ml-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigateTo('/models/aylal');
+                        onSelect?.();
+                      }}
+                      className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors text-left ${
+                        aylalActive
+                          ? 'bg-[#0E8C8A] text-white shadow-sm'
+                          : 'text-teal-100/80 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">Mannequins AYLAL</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigateTo('/models/custom');
+                        onSelect?.();
+                      }}
+                      className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors text-left ${
+                        customActive
+                          ? 'bg-[#0E8C8A] text-white shadow-sm'
+                          : 'text-teal-100/80 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">Mes propres Mannequins</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          }
+
           const active = activeRoute === item.route;
           return (
             <button
@@ -312,7 +406,13 @@ export function WorkspaceLayout({
                               markNotificationAsRead(n.id);
                               refresh();
                               setNotifOpen(false);
-                              if (n.route) navigateTo(n.route as AppRoute);
+                              if (n.route) {
+                                const [path, qs] = n.route.split('?');
+                                const params = qs
+                                  ? Object.fromEntries(new URLSearchParams(qs).entries())
+                                  : undefined;
+                                navigateTo(path as AppRoute, params);
+                              }
                             }}
                             className={`w-full text-left px-4 py-3 hover:bg-slate-50 cursor-pointer ${
                               n.isRead ? 'opacity-70' : 'bg-[#E6F4F3]/40'

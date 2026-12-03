@@ -5,10 +5,31 @@ import {
   LiveAylalProductsResponse,
   ProductShape,
   SyncedStoreProduct,
+  VerifyAylalCustomerResponse,
 } from '../types';
 import { generateId, nowIso } from '../utils/helpers';
 import { getBrandProject, updateBrandProject } from './brandStudioService';
 import { getDatabase, updateDatabase } from './storageService';
+
+export async function verifyAylalCustomerOnWoo(email: string): Promise<VerifyAylalCustomerResponse> {
+  try {
+    const res = await fetch('/api/aylal/verify-customer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ email: email.trim() }),
+    });
+    return (await res.json()) as VerifyAylalCustomerResponse;
+  } catch {
+    return {
+      configured: false,
+      registered: false,
+      customer: null,
+      ordersCount: 0,
+      deliveredCount: 0,
+      error: 'Serveur indisponible pour vérifier votre compte sur aylal.com.',
+    };
+  }
+}
 
 export function inferShapeFromProduct(name: string, categories: string[] = []): ProductShape {
   const haystack = `${name} ${categories.join(' ')}`.toLowerCase();

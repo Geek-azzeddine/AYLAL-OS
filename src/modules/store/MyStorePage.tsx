@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   CheckCircle2,
   ExternalLink,
@@ -14,7 +14,6 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { AylalConnectButton } from '../../components/AylalConnectButton';
 import { LiveAylalProductsPanel } from '../../components/LiveAylalProductsPanel';
 import { ProductIconSvg, StorefrontMiniPreview } from '../../components/SvgAssets';
 import { AlertBanner, Button, Card, Modal, TextInput } from '../../components/ui';
@@ -27,6 +26,7 @@ import {
   fetchLiveAylalOrdersByEmail,
   getBrandProject,
   getCatalogProducts,
+  getOrdersByUser,
   importLiveAylalOrdersIntoStudio,
   removeSyncedStoreProduct,
   syncPurchasedProductsFromAylal,
@@ -47,11 +47,13 @@ const WOO_STATUS_LABELS: Record<WooStoreOrder['status'], { label: string; badge:
 
 export function MyStorePage() {
   const { currentUser, refresh } = useStudio();
-  const [syncMessage, setSyncMessage] = useState<{ tone: 'success' | 'error'; msg: string } | null>(
-    null
-  );
+  const [syncMessage, setSyncMessage] = useState<{
+    tone: 'info' | 'success' | 'error';
+    msg: string;
+    action?: React.ReactNode;
+  } | null>(null);
   const [livePreviewOpen, setLivePreviewOpen] = useState(false);
-  const [liveCatalogOpen, setLiveCatalogOpen] = useState(false);
+  const aylalCatalogRef = useRef<HTMLDivElement | null>(null);
 
   // Custom product upload modal/drawer
   const [customFormOpen, setCustomFormOpen] = useState(false);
@@ -78,8 +80,15 @@ export function MyStorePage() {
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   const isAylalClient = currentUser.clientTier === 'aylal_client';
+  const userOrders = getOrdersByUser(currentUser.id);
   const syncedProducts = project.syncedProducts || [];
   const publishedSynced = syncedProducts.filter((sp) => sp.publishedToStore);
+  const hasOrderedFromAylal = Boolean(
+    currentUser.aylalAccountConnected ||
+      isAylalClient ||
+      userOrders.length > 0 ||
+      syncedProducts.some((sp) => sp.source !== 'custom')
+  );
   const primaryDomain = project.domains.find((d) => d.isPrimary) || project.domains[0];
   const storeUrl =
     project.wooConnection?.storeUrl ||
@@ -100,10 +109,40 @@ export function MyStorePage() {
       importLiveAylalOrdersIntoStudio(currentUser.id, liveOrders.orders);
     }
     const res = syncPurchasedProductsFromAylal(currentUser.id);
+    const syncedAylalCount = res.filter((s) => s.source !== 'custom').length;
     refresh();
+    if (syncedAylalCount === 0) {
+      setSyncMessage({
+        tone: 'info',
+        msg: '0 produit(s) acheté(s)/commandé(s) sur aylal.com synchronisé(s). Commandez directement sur aylal.com ou parcourez le catalogue AYLAL ci-dessous pour demander un devis.',
+        action: (
+          <>
+            <a
+              href="https://aylal.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-bold underline underline-offset-2 text-[#073938] hover:text-[#0E8C8A]"
+            >
+              Commander sur aylal.com
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <button
+              type="button"
+              onClick={() =>
+                aylalCatalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
+              className="inline-flex items-center gap-1 text-xs font-bold underline underline-offset-2 text-[#0E8C8A] hover:text-[#073938] cursor-pointer"
+            >
+              Voir le catalogue ci-dessous & demander un devis ↓
+            </button>
+          </>
+        ),
+      });
+      return;
+    }
     setSyncMessage({
       tone: 'success',
-      msg: `${res.filter((s) => s.source !== 'custom').length} produit(s) acheté(s)/commandé(s) sur aylal.com synchronisé(s).`,
+      msg: `${syncedAylalCount} produit(s) acheté(s)/commandé(s) sur aylal.com synchronisé(s).`,
     });
   };
 
@@ -144,28 +183,26 @@ export function MyStorePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
+      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-wider text-[#0E8C8A]">
-            studio.aylal.com · Agence & Boutique WooCommerce SaaS
+            studio.aylal.com · Gestion boutique WooCommerce
           </p>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">Ma boutique</h1>
           <p className="text-sm text-slate-600 mt-1">
-            Connectez votre boutique WooCommerce et votre domaine, importez vos produits ou synchronisez vos achats aylal.com, et suivez vos commandes clients.
+            {project.launch?.finished || project.wooConnection?.connected
+              ? 'Votre boutique est active : pilotez votre catalogue, ajustez vos prix de vente et suivez vos commandes clients.'
+              : 'Pilotez votre catalogue produits, préparez vos prix de vente et suivez vos futures commandes clients.'}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => setLiveCatalogOpen((v) => !v)}>
-            <ShoppingBag className="w-4 h-4 text-[#0E8C8A]" />
-            {liveCatalogOpen ? 'Hide AYLAL Catalog' : 'Discover AYLAL Catalog'}
-          </Button>
-          <Button variant="secondary" onClick={() => void handleSyncAylal()}>
-            <RefreshCw className="w-4 h-4 text-[#0E8C8A]" />
-            Synchroniser aylal.com
-          </Button>
-          <Button onClick={() => setCustomFormOpen((v) => !v)}>
-            <Plus className="w-4 h-4" />
-            Importer mon produit
+        <div className="flex flex-wrap xl:flex-nowrap items-center justify-end gap-2 shrink-0">
+          <Button
+            size="sm"
+            className="whitespace-nowrap"
+            onClick={() => setCustomFormOpen((v) => !v)}
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Insérer mes produits
           </Button>
         </div>
       </div>
@@ -174,22 +211,8 @@ export function MyStorePage() {
         <AlertBanner
           tone={syncMessage.tone}
           message={syncMessage.msg}
+          action={syncMessage.action}
           onClose={() => setSyncMessage(null)}
-        />
-      )}
-
-      {liveCatalogOpen && (
-        <LiveAylalProductsPanel
-          mode="store"
-          syncedProductIds={syncedProducts.map((sp) => sp.productId)}
-          onRequestQuote={(prod) => {
-            navigateTo('/orders', {
-              quoteProductId: String(prod.id),
-              quoteProductName: prod.name,
-              quoteProductSku: prod.sku || '',
-              quoteProductImg: prod.imageUrl || '',
-            });
-          }}
         />
       )}
 
@@ -329,21 +352,23 @@ export function MyStorePage() {
         </Card>
       )}
 
-      {/* Products in Store (aylal.com + Custom Uploads) */}
+      {/* Products in Store (Visible right under header) */}
       <Card className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <ShoppingBag className="w-5 h-5 text-[#0E8C8A]" />
-              Catalogue en boutique ({syncedProducts.length})
+              Produits synchronisés en boutique ({syncedProducts.length})
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              {project.lastAylalSyncAt
-                ? `Dernière sync aylal.com : ${formatDate(project.lastAylalSyncAt)}`
-                : 'Synchronisez vos commandes aylal.com ou importez vos propres articles'}
+              {hasOrderedFromAylal
+                ? project.lastAylalSyncAt
+                  ? `Dernière sync aylal.com : ${formatDate(project.lastAylalSyncAt)}`
+                  : 'Vos articles aylal.com et vos produits personnels prêts à vendre'
+                : 'Importez vos propres articles ou passez votre première commande sur aylal.com'}
             </p>
           </div>
-          {!isAylalClient && (
+          {!hasOrderedFromAylal && (
             <div className="flex flex-wrap gap-2">
               <a
                 href="https://aylal.com"
@@ -355,7 +380,7 @@ export function MyStorePage() {
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
               <Button size="sm" variant="saffron" onClick={() => navigateTo('/orders')}>
-                Produire avec AYLAL
+                Commander chez AYLAL
               </Button>
             </div>
           )}
@@ -364,39 +389,38 @@ export function MyStorePage() {
         {syncedProducts.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center space-y-3">
             <p className="text-sm font-semibold text-slate-800">
-              Votre nom de domaine, hébergement et boutique sont prêts.
+              Aucun produit encore publié dans votre boutique.
             </p>
             <p className="text-xs text-slate-600 max-w-xl mx-auto">
-              Passez commande sur <strong>aylal.com</strong> puis connectez votre compte AYLAL dès la livraison pour synchroniser vos produits, ou importez vos propres articles.
+              {hasOrderedFromAylal
+                ? 'Synchronisez vos articles commandés sur aylal.com ou ajoutez vos propres produits.'
+                : 'Importez vos propres articles dès maintenant pour les publier sur votre boutique, ou commandez une production personnalisée chez AYLAL.'}
             </p>
             <div className="flex flex-wrap justify-center items-center gap-2.5">
-              {!currentUser.aylalAccountConnected ? (
-                <AylalConnectButton
-                  mode="link"
-                  onConnected={(email) =>
-                    setSyncMessage({
-                      tone: 'success',
-                      msg: `Compte aylal.com (${email}) connecté et commandes livrées synchronisées.`,
-                    })
-                  }
-                />
+              {hasOrderedFromAylal ? (
+                <Button size="sm" onClick={() => void handleSyncAylal()}>
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Synchroniser mes produits aylal.com
+                </Button>
               ) : (
-                <Button size="sm" onClick={handleSyncAylal}>
-                  Synchroniser mes commandes livrées aylal.com
+                <Button size="sm" variant="saffron" onClick={() => navigateTo('/orders')}>
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  Commander sur AYLAL
                 </Button>
               )}
-              <a
-                href="https://aylal.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 hover:bg-slate-50 min-h-[40px]"
-              >
-                Catalogue aylal.com
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
               <Button size="sm" variant="secondary" onClick={() => setCustomFormOpen(true)}>
                 <Plus className="w-3.5 h-3.5" />
-                Importer mon propre produit
+                Insérer mes produits
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() =>
+                  aylalCatalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+              >
+                <ShoppingBag className="w-3.5 h-3.5 text-[#0E8C8A]" />
+                Découvrir le Catalogue AYLAL
               </Button>
             </div>
           </div>
@@ -494,6 +518,22 @@ export function MyStorePage() {
           </div>
         )}
       </Card>
+
+      {/* Always-visible AYLAL Catalog directly below synced store products */}
+      <div ref={aylalCatalogRef}>
+        <LiveAylalProductsPanel
+          mode="store"
+          syncedProductIds={syncedProducts.map((sp) => sp.productId)}
+          onRequestQuote={(prod) => {
+            navigateTo('/orders', {
+              quoteProductId: String(prod.id),
+              quoteProductName: prod.name,
+              quoteProductSku: prod.sku || '',
+              quoteProductImg: prod.imageUrl || '',
+            });
+          }}
+        />
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 space-y-6">
@@ -771,10 +811,35 @@ export function MyStorePage() {
                   {primaryDomain ? `${primaryDomain.name}${primaryDomain.tld}` : 'votre domaine'}
                 </span>
               </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2
+                  className={`w-4 h-4 shrink-0 ${
+                    project.moroccoReadiness?.codEnabled ||
+                    project.moroccoReadiness?.cmiEnabled ||
+                    project.moroccoReadiness?.stripeEnabled
+                      ? 'text-emerald-600'
+                      : 'text-slate-300'
+                  }`}
+                />
+                <span>
+                  Paiements :{' '}
+                  {[
+                    project.moroccoReadiness?.codEnabled ? 'COD (inclus)' : null,
+                    project.moroccoReadiness?.cmiEnabled ? 'CMI' : null,
+                    project.moroccoReadiness?.stripeEnabled ? 'Stripe' : null,
+                    project.moroccoReadiness?.whatsappConfirmEnabled ? 'WhatsApp' : null,
+                    project.moroccoReadiness?.customGateway?.requested
+                      ? `Sur mesure (${project.moroccoReadiness.customGateway.quoteRef || 'devis'})`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') || 'À configurer (étape 5)'}
+                </span>
+              </li>
             </ul>
             {!project.launch?.finished && (
-              <Button fullWidth onClick={() => navigateTo('/brand', { step: '8' })}>
-                Finaliser la publication (étape 8)
+              <Button fullWidth onClick={() => navigateTo('/brand', { step: '6' })}>
+                Finaliser la publication (étape 6)
               </Button>
             )}
           </Card>

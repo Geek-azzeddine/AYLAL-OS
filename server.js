@@ -177,6 +177,97 @@ async function startServer() {
       storeUrl: creds.origin
     });
   });
+  app.post("/api/aylal/verify-customer", async (req, res) => {
+    const body = req.body || {};
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (!isValidEmail(email)) {
+      res.status(400).json({ error: "Adresse e-mail invalide." });
+      return;
+    }
+    const creds = getWooCredentials();
+    if (!creds.configured) {
+      const demoVerified = email === "salma@salma-wear.ma";
+      res.json({
+        configured: false,
+        registered: demoVerified,
+        demoFallback: demoVerified,
+        customer: demoVerified ? {
+          email,
+          name: "Salma Berrada",
+          companyName: "Salma Wear",
+          city: "Casablanca",
+          phone: "+212 6 61 22 33 44"
+        } : null,
+        ordersCount: demoVerified ? 1 : 0,
+        deliveredCount: demoVerified ? 1 : 0,
+        message: demoVerified ? "Compte client AYLAL de d\xE9monstration v\xE9rifi\xE9." : "API WooCommerce non configur\xE9e : seuls les clients enregistr\xE9s sur aylal.com peuvent se connecter avec un compte AYLAL."
+      });
+      return;
+    }
+    try {
+      const [customersRes, ordersRes] = await Promise.allSettled([
+        fetchWooRest("customers", {
+          email,
+          per_page: 5
+        }),
+        fetchWooRest("orders", {
+          search: email,
+          per_page: 25
+        })
+      ]);
+      const rawCustomers = customersRes.status === "fulfilled" && Array.isArray(customersRes.value.data) ? customersRes.value.data : [];
+      const matchedCustomer = rawCustomers.find(
+        (c) => typeof c.email === "string" && c.email.trim().toLowerCase() === email
+      );
+      const rawOrders = ordersRes.status === "fulfilled" && Array.isArray(ordersRes.value.data) ? ordersRes.value.data : [];
+      const matchingOrders = rawOrders.filter((ord) => {
+        const billing = ord.billing && typeof ord.billing === "object" ? ord.billing : null;
+        return typeof billing?.email === "string" && billing.email.trim().toLowerCase() === email;
+      });
+      const registered = Boolean(matchedCustomer) || matchingOrders.length > 0;
+      if (!registered) {
+        res.json({
+          configured: true,
+          registered: false,
+          ordersCount: 0,
+          deliveredCount: 0,
+          customer: null,
+          message: "Aucun compte client enregistr\xE9 trouv\xE9 sur aylal.com pour cet e-mail."
+        });
+        return;
+      }
+      const billingObj = (matchedCustomer?.billing && typeof matchedCustomer.billing === "object" ? matchedCustomer.billing : null) || (matchingOrders[0]?.billing && typeof matchingOrders[0].billing === "object" ? matchingOrders[0].billing : null);
+      const firstName = typeof matchedCustomer?.first_name === "string" && matchedCustomer.first_name || typeof billingObj?.first_name === "string" && billingObj.first_name || "";
+      const lastName = typeof matchedCustomer?.last_name === "string" && matchedCustomer.last_name || typeof billingObj?.last_name === "string" && billingObj.last_name || "";
+      const fullName = `${firstName} ${lastName}`.trim();
+      const company = typeof billingObj?.company === "string" && billingObj.company.trim() || fullName || "Ma Marque AYLAL";
+      const city = typeof billingObj?.city === "string" ? billingObj.city.trim() : "";
+      const phone = typeof billingObj?.phone === "string" ? billingObj.phone.trim() : "";
+      const deliveredCount = matchingOrders.filter((o) => o.status === "completed").length;
+      res.json({
+        configured: true,
+        registered: true,
+        customer: {
+          email,
+          name: fullName || company,
+          companyName: company,
+          city,
+          phone
+        },
+        ordersCount: matchingOrders.length,
+        deliveredCount
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Erreur v\xE9rification aylal.com";
+      res.status(502).json({
+        configured: true,
+        registered: false,
+        ordersCount: 0,
+        deliveredCount: 0,
+        error: `Impossible de v\xE9rifier le compte client sur aylal.com : ${message}`
+      });
+    }
+  });
   app.get("/api/aylal/products", async (req, res) => {
     const creds = getWooCredentials();
     if (!creds.configured) {

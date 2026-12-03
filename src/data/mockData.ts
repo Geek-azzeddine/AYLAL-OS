@@ -7,12 +7,19 @@ import {
   StudioTheme,
 } from '../types';
 
-export const DOMAIN_TLDS = [
-  { tld: '.com', priceMad: 120, noteFr: 'Disponible partout' },
-  { tld: '.ma', priceMad: 250, noteFr: 'Un contact administratif marocain est requis' },
-  { tld: '.co.ma', priceMad: 250, noteFr: 'Un contact administratif marocain est requis' },
-  { tld: '.net', priceMad: 140, noteFr: 'Disponible partout' },
-  { tld: '.shop', priceMad: 180, noteFr: 'Disponible partout' },
+export const DOMAIN_TLDS: Array<{
+  tld: string;
+  priceMad: number;
+  noteFr: string;
+  registrar: 'namecheap' | 'registrarma';
+  registrarLabel: string;
+}> = [
+  { tld: '.com', priceMad: 120, noteFr: 'International · Namecheap', registrar: 'namecheap', registrarLabel: 'Namecheap' },
+  { tld: '.ma', priceMad: 250, noteFr: 'Domaine national Maroc (ANRT) · Registrar.ma', registrar: 'registrarma', registrarLabel: 'Registrar.ma' },
+  { tld: '.co.ma', priceMad: 250, noteFr: 'Entreprise marocaine (ANRT) · Registrar.ma', registrar: 'registrarma', registrarLabel: 'Registrar.ma' },
+  { tld: '.net', priceMad: 140, noteFr: 'International · Namecheap', registrar: 'namecheap', registrarLabel: 'Namecheap' },
+  { tld: '.shop', priceMad: 180, noteFr: 'E-commerce · Namecheap', registrar: 'namecheap', registrarLabel: 'Namecheap' },
+  { tld: '.store', priceMad: 190, noteFr: 'Boutique mode · Namecheap', registrar: 'namecheap', registrarLabel: 'Namecheap' },
 ];
 
 export const GARMENT_COLORS = [
@@ -22,8 +29,12 @@ export const GARMENT_COLORS = [
   { name: 'Bleu roi', hex: '#2F4BC0' },
   { name: 'Vert bouteille', hex: '#1F5A45' },
   { name: 'Rouge brique', hex: '#A8392B' },
+  { name: 'Bordeaux', hex: '#6E1E2A' },
   { name: 'Sable', hex: '#CDB78F' },
+  { name: 'Kaki olive', hex: '#4F5D3B' },
+  { name: 'Terracotta', hex: '#C4623F' },
   { name: 'Gris chiné', hex: '#9AA0A8' },
+  { name: 'Lavande', hex: '#8C82B8' },
 ];
 
 export const LOGO_COLORS = [
@@ -280,6 +291,13 @@ export const TOKEN_PACKS = [
   { id: 'pack_2000', tokens: 2000, priceMad: 1680, discountLabel: '-30 %' },
 ];
 
+export const PAYMENT_GATEWAY_PRICING = {
+  codMad: 0,
+  cmiMad: 490,
+  stripeMad: 590,
+  bundleMad: 850, // COD + CMI + Stripe (au lieu de 1 080 MAD, soit -230 MAD)
+};
+
 export const DEMO_LOGO_SRC =
   'data:image/svg+xml;charset=utf-8,' +
   encodeURIComponent(
@@ -305,6 +323,10 @@ export const INITIAL_PRODUCTS: CatalogProduct[] = [
   { id: 10, sku: 'AYL-SB-10', name: 'Maillot femme sublimation', nameEn: 'Women sublimation jersey', category: 'Gamme Sublimation', shape: 'tee', gender: 'femme', style: 'sport', mode: 'sublimation', moq: 10, sizes: ['XS', 'S', 'M', 'L', 'XL'], isActive: true },
   { id: 11, sku: 'AYL-SB-11', name: 'Short MMA Fendu', nameEn: 'MMA Split Shorts', category: 'Athletics', shape: 'short', gender: 'homme', style: 'sport', mode: 'sublimation', moq: 10, sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], isActive: true },
   { id: 12, sku: 'AYL-VS-12', name: 'Veste coupe-vent', nameEn: 'Windbreaker jacket', category: 'Vestes, Polaires & Doudounes', shape: 'jacket', gender: 'unisexe', style: 'streetwear', mode: 'marking', moq: 0, sizes: ['S', 'M', 'L', 'XL'], isActive: true },
+  { id: 13, sku: 'AYL-HD-13', name: 'Hoodie zippé', nameEn: 'Zip-up hoodie', category: 'Sweatshirts & Hoodies', shape: 'hoodie', gender: 'unisexe', style: 'streetwear', mode: 'marking', moq: 200, sizes: ['S', 'M', 'L', 'XL', 'XXL'], isActive: true },
+  { id: 14, sku: 'AYL-PL-14', name: 'Polo manches longues', nameEn: 'Long-sleeve polo', category: 'Polos', shape: 'polo', gender: 'homme', style: 'premium', mode: 'marking', moq: 200, sizes: ['S', 'M', 'L', 'XL', 'XXL'], isActive: true },
+  { id: 15, sku: 'AYL-SW-15', name: 'Sweat demi-zip', nameEn: 'Half-zip sweatshirt', category: 'Sweatshirts & Hoodies', shape: 'sweat', gender: 'unisexe', style: 'premium casual', mode: 'marking', moq: 200, sizes: ['S', 'M', 'L', 'XL', 'XXL'], isActive: true },
+  { id: 16, sku: 'AYL-SH-16', name: 'Short coton streetwear', nameEn: 'Streetwear cotton shorts', category: 'Bas', shape: 'short', gender: 'unisexe', style: 'casual streetwear', mode: 'marking', moq: 200, sizes: ['S', 'M', 'L', 'XL'], isActive: true },
 ];
 
 export function createDefaultBrandProject(userId: string, brandName = 'Atelier Nour'): BrandProjectState {
@@ -314,14 +336,26 @@ export function createDefaultBrandProject(userId: string, brandName = 'Atelier N
     currentStep: 1,
     brandName,
     domains: [
-      { name: slug, tld: '.com', priceMad: 120, isPrimary: true },
-      { name: slug, tld: '.ma', priceMad: 250, isPrimary: false },
+      { name: slug, tld: '.com', priceMad: 120, isPrimary: true, registrar: 'namecheap' },
+      { name: slug, tld: '.ma', priceMad: 250, isPrimary: false, registrar: 'registrarma' },
     ],
     ompic: {
       searched: false,
       class25: true,
       class35: false,
       status: 'none',
+      consultationRequested: false,
+    },
+    moroccoReadiness: {
+      codEnabled: true,
+      cmiEnabled: false,
+      stripeEnabled: false,
+      paymentBundleSelected: false,
+      whatsappConfirmEnabled: true,
+      customGateway: {
+        requested: false,
+        gatewayName: '',
+      },
     },
     logoTab: 'up',
     logoForm: {
@@ -391,10 +425,22 @@ export function createInitialDatabase(): StudioDatabase {
 
   const salmaBrand = createDefaultBrandProject('usr_salma', 'Salma Wear');
   salmaBrand.domains = [
-    { name: 'salma-wear', tld: '.ma', priceMad: 250, isPrimary: true },
-    { name: 'salma-wear', tld: '.com', priceMad: 120, isPrimary: false },
+    { name: 'salma-wear', tld: '.ma', priceMad: 250, isPrimary: true, registrar: 'registrarma' },
+    { name: 'salma-wear', tld: '.com', priceMad: 120, isPrimary: false, registrar: 'namecheap' },
   ];
-  salmaBrand.ompic = { searched: true, class25: true, class35: true, status: 'filed' };
+  salmaBrand.ompic = {
+    searched: true,
+    class25: true,
+    class35: true,
+    status: 'filed',
+    consultationRequested: true,
+    consultationRef: 'CPT-2041',
+    consultationService: 'sarl_ompic',
+    consultationCity: 'Casablanca',
+    consultationPhone: '+212 6 61 22 33 44',
+    consultationStatus: 'in_progress',
+    consultationRequestedAt: t2,
+  };
   salmaBrand.selectedProductIds = [6, 11, 1];
   salmaBrand.syncedProducts = [
     {

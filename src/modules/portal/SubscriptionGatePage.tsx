@@ -27,7 +27,7 @@ export function SubscriptionGatePage() {
         <p className="text-sm text-amber-900/90">
           Bonjour <strong>{currentUser.name}</strong> ({currentUser.companyName}). Votre compte est
           actuellement inactif. Sélectionnez une formule ci-dessous pour débloquer l’espace client
-          (parcours 8 étapes, boutique, studio vidéo et devis Sanaa).
+          (parcours 7 étapes, boutique, studio vidéo et devis Sanaa).
         </p>
       </Card>
 

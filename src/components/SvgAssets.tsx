@@ -1,5 +1,12 @@
 import { LOGO_COLORS, MANNEQUINS } from '../data/mockData';
-import { BrandLogoVariant, CatalogProduct, ProductShape, StudioTheme, SyncedStoreProduct } from '../types';
+import {
+  AiModelProfile,
+  BrandLogoVariant,
+  CatalogProduct,
+  ProductShape,
+  StudioTheme,
+  SyncedStoreProduct,
+} from '../types';
 import { clamp, formatMad, shadeHex } from '../utils/helpers';
 
 export const TEE_PATH =
@@ -790,6 +797,6 @@ export function filterCatalogByNaturalQuery(products: CatalogProduct[], rawQuery
   return { list, understood };
 }
 
-export function getMannequinById(id: number) {
-  return MANNEQUINS.find((m) => m.id === id) ?? MANNEQUINS[0];
+export function getMannequinById(id: number, extraModels: AiModelProfile[] = []) {
+  return [...extraModels, ...MANNEQUINS].find((m) => m.id === id) ?? MANNEQUINS[0];
 }

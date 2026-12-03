@@ -1,5 +1,5 @@
 import { HOSTING_PLANS, TOKEN_PACKS, createDefaultBrandProject } from '../data/mockData';
-import { AylalOrder, ClientTier, ServiceResult, SubscriptionPlanId, User } from '../types';
+import { ClientTier, ServiceResult, SubscriptionPlanId, User } from '../types';
 import { generateId, getInitials, isValidEmail, nowIso } from '../utils/helpers';
 import { getDatabase, getSessionUserId, setSessionUserId, updateDatabase } from './storageService';
 
@@ -37,11 +37,17 @@ export function registerAccount(input: {
   name: string;
   email: string;
   companyName: string;
+  phone?: string;
+  city?: string;
   country?: string;
+  subscriptionPlan?: Exclude<SubscriptionPlanId, 'none'>;
+  billingCycle?: 'monthly' | 'annual';
 }): ServiceResult<User> {
   const name = input.name.trim();
   const email = input.email.trim().toLowerCase();
   const companyName = input.companyName.trim();
+  const phone = input.phone?.trim() || '';
+  const city = input.city?.trim() || '';
 
   if (name.length < 2) return { ok: false, error: 'Le nom complet est requis.' };
   if (!isValidEmail(email)) return { ok: false, error: 'Adresse e-mail invalide.' };
@@ -52,6 +58,10 @@ export function registerAccount(input: {
     return { ok: false, error: 'Un compte existe déjà avec cette adresse e-mail.' };
   }
 
+  const chosenPlan = input.subscriptionPlan;
+  const billingCycle = input.billingCycle || 'monthly';
+  const planObj = chosenPlan ? HOSTING_PLANS.find((p) => p.id === chosenPlan) : null;
+
   const ts = nowIso();
   const newUser: User = {
     id: generateId('usr'),
@@ -59,16 +69,23 @@ export function registerAccount(input: {
     email,
     role: 'customer',
     companyName,
+    phone: phone || undefined,
+    city: city || undefined,
     country: input.country?.trim() || 'Maroc',
     avatarInitials: getInitials(name),
     clientTier: 'studio_client',
-    subscriptionPlan: 'none',
-    subscriptionStatus: 'inactive',
+    subscriptionPlan: chosenPlan || 'none',
+    subscriptionStatus: chosenPlan ? 'active' : 'inactive',
+    billingCycle,
     walletMad: 0,
     tokens: 10,
     freeAiRemaining: 3,
     dailyPhotoQuotaUsed: 0,
     pendingTransfers: [],
+    crmStage: chosenPlan ? 'onboarding' : 'lead',
+    crmNotes: chosenPlan
+      ? `Inscrit en formule ${planObj?.name || chosenPlan} (${billingCycle}).`
+      : 'Nouveau compte sans abonnement actif.',
     createdAt: ts,
     updatedAt: ts,
   };
@@ -76,12 +93,36 @@ export function registerAccount(input: {
   const defaultBrand = {
     ...createDefaultBrandProject(newUser.id, companyName),
     selectedProductIds: [],
+    hostingPlanId: chosenPlan || 'boutique',
   };
 
   updateDatabase((curr) => ({
     ...curr,
     users: [...curr.users, newUser],
     brandProjects: [...curr.brandProjects, defaultBrand],
+    notifications: chosenPlan
+      ? [
+          {
+            id: generateId('ntf'),
+            userId: newUser.id,
+            title: `Bienvenue sur AYLAL Studio · Formule ${planObj?.name || chosenPlan}`,
+            message: 'Votre abonnement est actif. Démarrez votre parcours de marque en 7 étapes.',
+            route: '/brand',
+            isRead: false,
+            createdAt: ts,
+          },
+          ...curr.notifications,
+        ]
+      : curr.notifications,
+    activityLogs: [
+      {
+        id: generateId('act'),
+        userId: newUser.id,
+        summary: `Inscription Studio (${companyName})${chosenPlan ? ` · Abonnement ${planObj?.name || chosenPlan}` : ''}`,
+        createdAt: ts,
+      },
+      ...curr.activityLogs,
+    ],
   }));
 
   setSessionUserId(newUser.id);
@@ -91,64 +132,32 @@ export function registerAccount(input: {
 export function connectWithAylalAccount(input: {
   userId?: string;
   aylalEmail: string;
+  customerName?: string;
   companyName?: string;
+  phone?: string;
+  city?: string;
+  verifiedOnWoo?: boolean;
 }): ServiceResult<{ user: User; importedDeliveredCount: number }> {
   const email = input.aylalEmail.trim().toLowerCase();
   if (!isValidEmail(email)) {
     return { ok: false, error: 'Entrez l’adresse e-mail de votre compte aylal.com.' };
   }
+  if (!input.verifiedOnWoo) {
+    return {
+      ok: false,
+      error: 'Seuls les clients déjà inscrits sur aylal.com peuvent utiliser cette connexion.',
+    };
+  }
 
   const db = getDatabase();
   const ts = nowIso();
 
-  // Case 1: Logged-in Studio user connecting their aylal.com account
+  // Case 1: Logged-in Studio user linking their verified aylal.com account
   if (input.userId) {
     const existing = db.users.find((u) => u.id === input.userId);
     if (!existing) return { ok: false, error: 'Utilisateur introuvable.' };
 
     const existingOrders = db.orders.filter((o) => o.userId === existing.id);
-    const shouldCreateDeliveredSample = existingOrders.length === 0;
-    const deliveredOrder: AylalOrder | null = shouldCreateDeliveredSample
-      ? {
-          id: generateId('ord'),
-          orderNumber: `#AYL-${Math.floor(29100 + Math.random() * 800)}`,
-          userId: existing.id,
-          requestType: 'customised' as const,
-          status: 'shipped' as const,
-          items: [
-            {
-              id: generateId('oli'),
-              productId: 6,
-              productName: 'Hoodie molleton',
-              colorName: 'Noir',
-              pantoneRef: 'Pantone Black 6 C',
-              sizes: { S: 25, M: 40, L: 35, XL: 20 },
-              totalQty: 120,
-              notes: `Commande livrée synchronisée depuis le compte aylal.com (${email}).`,
-            },
-            {
-              id: generateId('oli'),
-              productId: 1,
-              productName: 'T-shirt maille fine',
-              colorName: 'Blanc',
-              pantoneRef: 'Pantone 11-0601 TCX',
-              sizes: { S: 40, M: 60, L: 50 },
-              totalQty: 150,
-              notes: `Livré et prêt pour publication WooCommerce (${email}).`,
-            },
-          ],
-          notes: 'Commande terminée & livrée importée via Connexion aylal.com.',
-          exWorksTotalMad: 32400,
-          productionPercent: 100,
-          sampleValidated: true,
-          deposit50Paid: true,
-          balance50Paid: true,
-          clientResponse: 'validated' as const,
-          adminNotes: 'Livraison confirmée sur aylal.com — articles synchronisables vers votre boutique.',
-          createdAt: ts,
-          updatedAt: ts,
-        }
-      : null;
 
     const updatedUser: User = {
       ...existing,
@@ -162,13 +171,12 @@ export function connectWithAylalAccount(input: {
     updateDatabase((curr) => ({
       ...curr,
       users: curr.users.map((u) => (u.id === existing.id ? updatedUser : u)),
-      orders: deliveredOrder ? [deliveredOrder, ...curr.orders] : curr.orders,
       notifications: [
         {
           id: generateId('ntf'),
           userId: existing.id,
-          title: 'Compte aylal.com connecté',
-          message: `Votre compte ${email} est lié. Vos commandes livrées sont prêtes à être synchronisées en boutique.`,
+          title: 'Compte aylal.com vérifié & connecté',
+          message: `Votre compte ${email} est lié. Vos commandes livrées sur aylal.com peuvent être synchronisées en boutique.`,
           route: '/store',
           isRead: false,
           createdAt: ts,
@@ -179,7 +187,7 @@ export function connectWithAylalAccount(input: {
         {
           id: generateId('act'),
           userId: existing.id,
-          summary: `Compte aylal.com connecté (${email}) · Statut Client AYLAL activé`,
+          summary: `Compte aylal.com vérifié et connecté (${email}) · Statut Client AYLAL activé`,
           createdAt: ts,
         },
         ...curr.activityLogs,
@@ -190,16 +198,17 @@ export function connectWithAylalAccount(input: {
       ok: true,
       data: {
         user: updatedUser,
-        importedDeliveredCount: deliveredOrder ? deliveredOrder.items.length : existingOrders.length,
+        importedDeliveredCount: existingOrders.length,
       },
     };
   }
 
-  // Case 2: New or returning user signing in via "Continuer avec aylal.com"
+  // Case 2: Returning user signing in via verified "Connecter avec aylal.com"
   const matched = db.users.find((u) => u.email.toLowerCase() === email);
   if (matched) {
     const updatedMatched: User = {
       ...matched,
+      clientTier: 'aylal_client',
       aylalAccountConnected: true,
       aylalAccountEmail: email,
       updatedAt: ts,
@@ -220,30 +229,35 @@ export function connectWithAylalAccount(input: {
 
   const brandGuess =
     input.companyName?.trim() ||
+    input.customerName?.trim() ||
     email
       .split('@')[0]
       .replace(/[._-]+/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase()) ||
     'Ma Marque AYLAL';
+  const displayName = input.customerName?.trim() || brandGuess;
 
   const newUser: User = {
     id: generateId('usr'),
-    name: brandGuess,
+    name: displayName,
     email,
     role: 'customer',
     companyName: brandGuess,
+    phone: input.phone?.trim() || undefined,
+    city: input.city?.trim() || undefined,
     country: 'Maroc',
-    avatarInitials: getInitials(brandGuess),
+    avatarInitials: getInitials(displayName),
     clientTier: 'aylal_client',
     subscriptionPlan: 'boutique',
     subscriptionStatus: 'active',
-    walletMad: 1500,
+    billingCycle: 'monthly',
+    walletMad: 0,
     tokens: 50,
     freeAiRemaining: 3,
     dailyPhotoQuotaUsed: 0,
     pendingTransfers: [],
     crmStage: 'vip_aylal',
-    crmNotes: `Inscrit via SSO aylal.com (${email}).`,
+    crmNotes: `Client vérifié aylal.com (${email}).`,
     aylalAccountConnected: true,
     aylalAccountEmail: email,
     createdAt: ts,
@@ -255,46 +269,15 @@ export function connectWithAylalAccount(input: {
     selectedProductIds: [],
   };
 
-  const deliveredOrder: AylalOrder = {
-    id: generateId('ord'),
-    orderNumber: `#AYL-${Math.floor(29100 + Math.random() * 800)}`,
-    userId: newUser.id,
-    requestType: 'customised' as const,
-    status: 'shipped' as const,
-    items: [
-      {
-        id: generateId('oli'),
-        productId: 6,
-        productName: 'Hoodie molleton',
-        colorName: 'Noir',
-        pantoneRef: 'Pantone Black 6 C',
-        sizes: { S: 25, M: 40, L: 35, XL: 20 },
-        totalQty: 120,
-        notes: `Commande livrée aylal.com (${email}).`,
-      },
-    ],
-    notes: 'Commande terminée & livrée depuis aylal.com.',
-    exWorksTotalMad: 19800,
-    productionPercent: 100,
-    sampleValidated: true,
-    deposit50Paid: true,
-    balance50Paid: true,
-    clientResponse: 'validated' as const,
-    adminNotes: 'Livré — prêt pour synchronisation WooCommerce.',
-    createdAt: ts,
-    updatedAt: ts,
-  };
-
   updateDatabase((curr) => ({
     ...curr,
     users: [...curr.users, newUser],
     brandProjects: [...curr.brandProjects, defaultBrand],
-    orders: [deliveredOrder, ...curr.orders],
     activityLogs: [
       {
         id: generateId('act'),
         userId: newUser.id,
-        summary: `Connexion SSO aylal.com (${email}) · 1 commande livrée importée`,
+        summary: `Connexion client vérifié aylal.com (${email})`,
         createdAt: ts,
       },
       ...curr.activityLogs,
@@ -302,7 +285,7 @@ export function connectWithAylalAccount(input: {
   }));
 
   setSessionUserId(newUser.id);
-  return { ok: true, data: { user: newUser, importedDeliveredCount: 1 } };
+  return { ok: true, data: { user: newUser, importedDeliveredCount: 0 } };
 }
 
 export function logoutAccount(): void {

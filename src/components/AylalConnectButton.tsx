@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { ArrowLeftRight, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, CheckCircle2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
 import {
   connectWithAylalAccount,
   fetchLiveAylalOrdersByEmail,
   importLiveAylalOrdersIntoStudio,
   syncPurchasedProductsFromAylal,
+  verifyAylalCustomerOnWoo,
 } from '../services';
 import { navigateTo } from '../utils/router';
 import { AlertBanner, Button, FormField, Modal, TextInput } from './ui';
@@ -24,26 +25,49 @@ export function AylalConnectButton({
   const { currentUser, refresh } = useStudio();
   const [open, setOpen] = useState(false);
   const [aylalEmail, setAylalEmail] = useState(
-    currentUser?.aylalAccountEmail || currentUser?.email || 'salma@salma-wear.ma'
+    currentUser?.aylalAccountEmail || currentUser?.email || ''
   );
-  const [companyName, setCompanyName] = useState(currentUser?.companyName || '');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notRegistered, setNotRegistered] = useState(false);
 
   const buttonText =
     label ||
-    (mode === 'auth' ? 'Continuer avec mon compte aylal.com' : 'Connecter avec mon compte aylal.com');
+    (mode === 'auth' ? 'Connecter avec mon compte aylal.com' : 'Connecter mon compte aylal.com');
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setNotRegistered(false);
     setSubmitting(true);
+
+    const verification = await verifyAylalCustomerOnWoo(aylalEmail);
+    if (verification.error) {
+      setSubmitting(false);
+      setError(verification.error);
+      return;
+    }
+
+    if (!verification.registered) {
+      setSubmitting(false);
+      setNotRegistered(true);
+      setError(
+        verification.message ||
+          'Aucun compte client enregistré sur aylal.com avec cet e-mail. Seuls les clients inscrits sur aylal.com peuvent se connecter avec un compte AYLAL.'
+      );
+      return;
+    }
 
     const res = connectWithAylalAccount({
       userId: mode === 'link' ? currentUser?.id : undefined,
       aylalEmail,
-      companyName,
+      customerName: verification.customer?.name,
+      companyName: verification.customer?.companyName || currentUser?.companyName,
+      phone: verification.customer?.phone,
+      city: verification.customer?.city,
+      verifiedOnWoo: true,
     });
+
     if (!res.ok || !res.data) {
       setSubmitting(false);
       setError(res.error || 'Connexion avec aylal.com impossible.');
@@ -73,8 +97,8 @@ export function AylalConnectButton({
         type="button"
         onClick={() => {
           setError(null);
-          setAylalEmail(currentUser?.aylalAccountEmail || currentUser?.email || 'salma@salma-wear.ma');
-          setCompanyName(currentUser?.companyName || '');
+          setNotRegistered(false);
+          setAylalEmail(currentUser?.aylalAccountEmail || currentUser?.email || '');
           setOpen(true);
         }}
         className={`${fullWidth ? 'w-full' : ''} inline-flex items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-900 shadow-xs hover:bg-slate-50 hover:border-[#0E8C8A] transition-colors cursor-pointer min-h-[44px]`}
@@ -85,19 +109,19 @@ export function AylalConnectButton({
           </svg>
         </span>
         <span>{buttonText}</span>
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E6F4F3] text-[#073938] shrink-0">
-          aylal.com
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#E6F4F3] text-[#073938] shrink-0">
+          Clients aylal.com
         </span>
       </button>
 
       <Modal
         open={open}
-        title="Connexion sécurisée avec aylal.com"
+        title="Vérification & Connexion client aylal.com"
         onClose={() => setOpen(false)}
         maxWidth="max-w-md"
       >
         <form onSubmit={handleConfirm} className="space-y-4">
-          <div className="flex items-center justify-center gap-3 py-2">
+          <div className="flex items-center justify-center gap-3 py-1">
             <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
               <span className="w-6 h-6 rounded-md bg-[#073938] flex items-center justify-center">
                 <svg viewBox="0 0 26 26" className="w-4 h-4" aria-hidden="true">
@@ -118,13 +142,43 @@ export function AylalConnectButton({
           </div>
 
           <p className="text-xs text-slate-600 text-center">
-            Autorisez <strong>studio.aylal.com</strong> à accéder à votre compte fabricant{' '}
-            <strong>aylal.com</strong> pour récupérer vos commandes terminées & livrées.
+            Réservé aux clients déjà inscrits sur <strong>aylal.com</strong>. Nous vérifions votre adresse e-mail directement auprès de la base WooCommerce <strong>aylal.com</strong>.
           </p>
 
-          {error && <AlertBanner tone="error" message={error} onClose={() => setError(null)} />}
+          {error && (
+            <div className="space-y-2.5">
+              <AlertBanner
+                tone="error"
+                message={error}
+                onClose={() => {
+                  setError(null);
+                  setNotRegistered(false);
+                }}
+              />
+              {notRegistered && mode === 'auth' && (
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-col gap-2">
+                  <p className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+                    Pas encore client sur aylal.com ?
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    fullWidth
+                    onClick={() => {
+                      setOpen(false);
+                      navigateTo('/register', aylarEmailParam(aylalEmail));
+                    }}
+                  >
+                    Créer mon compte Studio & choisir un abonnement
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
 
-          <FormField label="E-mail de votre compte aylal.com" required>
+          <FormField label="E-mail enregistré sur aylal.com" required>
             <TextInput
               type="email"
               value={aylalEmail}
@@ -133,32 +187,22 @@ export function AylalConnectButton({
             />
           </FormField>
 
-          {mode === 'auth' && (
-            <FormField label="Nom de votre marque (si nouveau compte)">
-              <TextInput
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="ex. Casablanca Studio"
-              />
-            </FormField>
-          )}
-
           <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5 text-xs text-slate-700">
             <p className="font-bold text-slate-900 flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-[#0E8C8A]" />
-              Autorisations demandées :
+              Vérification WooCommerce aylal.com :
             </p>
             <p className="flex items-center gap-2">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>Synchroniser vos commandes terminées & livrées depuis aylal.com</span>
+              <span>Contrôle d’existence du compte client sur aylal.com</span>
             </p>
             <p className="flex items-center gap-2">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>Importer vos fiches articles dans votre boutique WooCommerce</span>
+              <span>Synchronisation de vos commandes livrées vers votre boutique</span>
             </p>
             <p className="flex items-center gap-2">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>Activer le statut Client AYLAL (Ads ≤ 5 %, Photo illimité, -15 % tokens)</span>
+              <span>Activation des avantages Client Usine AYLAL (Ads ≤ 5 %, Photo illimité)</span>
             </p>
           </div>
 
@@ -167,11 +211,16 @@ export function AylalConnectButton({
               Annuler
             </Button>
             <Button type="submit" disabled={submitting}>
-              {submitting ? 'Synchronisation en cours...' : 'Autoriser et connecter'}
+              {submitting ? 'Vérification sur aylal.com...' : 'Vérifier et connecter'}
             </Button>
           </div>
         </form>
       </Modal>
     </>
   );
+}
+
+function aylarEmailParam(email: string): Record<string, string> | undefined {
+  const trimmed = email.trim();
+  return trimmed ? { email: trimmed } : undefined;
 }

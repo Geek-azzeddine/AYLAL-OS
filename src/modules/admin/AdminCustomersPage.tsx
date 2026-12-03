@@ -162,8 +162,11 @@ export function AdminCustomersPage() {
           const isAylal = u.clientTier === 'aylal_client';
           const isSubActive = u.subscriptionStatus === 'active';
           const brandProject = getBrandProject(u.id);
+          const domains = brandProject.domains || [];
+          const syncedProducts = brandProject.syncedProducts || [];
+          const pendingTransfers = u.pendingTransfers || [];
           const primaryDomain =
-            brandProject.domains.find((d) => d.isPrimary) || brandProject.domains[0];
+            domains.find((d) => d.isPrimary) || domains[0];
           const stage = u.crmStage || (isAylal ? 'vip_aylal' : isSubActive ? 'active_store' : 'lead');
           const noteValue = notesDraft[u.id] ?? (u.crmNotes || '');
 
@@ -237,7 +240,7 @@ export function AdminCustomersPage() {
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700">
                     <ShoppingBag className="w-3.5 h-3.5 text-[#0E8C8A]" />
                     Woo : {brandProject.wooConnection?.connected ? 'Connecté' : 'Non lié'} ·{' '}
-                    {brandProject.syncedProducts.length} prod ·{' '}
+                    {syncedProducts.length} prod ·{' '}
                     {(brandProject.storeOrders || []).length} cmd
                   </span>
                 </div>
@@ -282,12 +285,12 @@ export function AdminCustomersPage() {
                 </div>
               </div>
 
-              {u.pendingTransfers.length > 0 && (
+              {pendingTransfers.length > 0 && (
                 <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2">
                   <p className="text-xs font-bold text-amber-900">
                     Virement(s) bancaire(s) en attente de validation
                   </p>
-                  {u.pendingTransfers.map((t) => (
+                  {pendingTransfers.map((t) => (
                     <div
                       key={t.id}
                       className="flex flex-wrap items-center justify-between gap-2 text-xs"

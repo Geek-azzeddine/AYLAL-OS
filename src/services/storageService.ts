@@ -1,4 +1,4 @@
-import { createInitialDatabase } from '../data/mockData';
+import { createDefaultBrandProject, createInitialDatabase } from '../data/mockData';
 import { Language, StudioDatabase } from '../types';
 
 const DB_STORAGE_KEY = 'aylal_studio_db_v2';
@@ -36,6 +36,57 @@ export function getDatabase(): StudioDatabase {
     if (!Array.isArray(parsed.promos)) {
       parsed.promos = [];
     }
+    parsed.users = parsed.users.map((u) => ({
+      ...u,
+      pendingTransfers: Array.isArray(u.pendingTransfers) ? u.pendingTransfers : [],
+    }));
+    parsed.brandProjects = (Array.isArray(parsed.brandProjects) ? parsed.brandProjects : []).map((bp) => {
+      const def = createDefaultBrandProject(bp.userId, bp.brandName || 'Atelier Nour');
+      return {
+        ...def,
+        ...bp,
+        domains: Array.isArray(bp.domains) ? bp.domains : def.domains,
+        logos: Array.isArray(bp.logos) ? bp.logos : def.logos,
+        selectedProductIds: Array.isArray(bp.selectedProductIds)
+          ? bp.selectedProductIds
+          : def.selectedProductIds,
+        syncedProducts: Array.isArray(bp.syncedProducts) ? bp.syncedProducts : def.syncedProducts,
+        storeOrders: Array.isArray(bp.storeOrders) ? bp.storeOrders : def.storeOrders,
+        customModels: Array.isArray(bp.customModels) ? bp.customModels : [],
+        moroccoReadiness: {
+          codEnabled: bp.moroccoReadiness?.codEnabled ?? def.moroccoReadiness?.codEnabled ?? true,
+          cmiEnabled: bp.moroccoReadiness?.cmiEnabled ?? def.moroccoReadiness?.cmiEnabled ?? false,
+          stripeEnabled: bp.moroccoReadiness?.stripeEnabled ?? def.moroccoReadiness?.stripeEnabled ?? false,
+          paymentBundleSelected:
+            bp.moroccoReadiness?.paymentBundleSelected ??
+            def.moroccoReadiness?.paymentBundleSelected ??
+            false,
+          whatsappConfirmEnabled:
+            bp.moroccoReadiness?.whatsappConfirmEnabled ??
+            def.moroccoReadiness?.whatsappConfirmEnabled ??
+            true,
+          customGateway: {
+            requested: bp.moroccoReadiness?.customGateway?.requested ?? false,
+            gatewayName: bp.moroccoReadiness?.customGateway?.gatewayName ?? '',
+            currencies: bp.moroccoReadiness?.customGateway?.currencies ?? '',
+            phone: bp.moroccoReadiness?.customGateway?.phone ?? '',
+            notes: bp.moroccoReadiness?.customGateway?.notes ?? '',
+            quoteRef: bp.moroccoReadiness?.customGateway?.quoteRef,
+            status: bp.moroccoReadiness?.customGateway?.status,
+            requestedAt: bp.moroccoReadiness?.customGateway?.requestedAt,
+          },
+        },
+        ompic: {
+          ...def.ompic,
+          ...(bp.ompic || {}),
+        },
+        sim: {
+          ...def.sim,
+          ...(bp.sim || {}),
+          saved: Array.isArray(bp.sim?.saved) ? bp.sim.saved : def.sim.saved,
+        },
+      };
+    });
     return parsed;
   } catch {
     return createInitialDatabase();

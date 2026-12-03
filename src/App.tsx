@@ -22,6 +22,7 @@ import { StudioIntroPage } from './modules/portal/StudioIntroPage';
 import { SubscriptionGatePage } from './modules/portal/SubscriptionGatePage';
 import { ShootingVideoPage } from './modules/shooting/ShootingVideoPage';
 import { SocialMediaPage } from './modules/social/SocialMediaPage';
+import { MarginSimulatorPage } from './modules/store/MarginSimulatorPage';
 import { MyStorePage } from './modules/store/MyStorePage';
 import { AppRoute, navigateTo, parseRouteFromHash } from './utils/router';
 
@@ -114,7 +115,10 @@ function AppRouter() {
     route !== '/dashboard' &&
     route !== '/brand' &&
     route !== '/models' &&
+    route !== '/models/aylal' &&
+    route !== '/models/custom' &&
     route !== '/store' &&
+    route !== '/store/margin' &&
     route !== '/shooting' &&
     route !== '/social' &&
     route !== '/ads' &&
@@ -135,8 +139,11 @@ function AppRouter() {
       {route === '/brand' && (
         <BrandJourneyPage initialStep={initialStep} initialMannequinId={initialMan} />
       )}
-      {route === '/models' && <ModelsPage />}
+      {route === '/models' && <ModelsPage initialView="simulator" />}
+      {route === '/models/aylal' && <ModelsPage initialView="gallery" initialSource="aylal" />}
+      {route === '/models/custom' && <ModelsPage initialView="gallery" initialSource="custom" />}
       {route === '/store' && <MyStorePage />}
+      {route === '/store/margin' && <MarginSimulatorPage />}
       {route === '/shooting' && <ShootingVideoPage />}
       {route === '/social' && <SocialMediaPage />}
       {route === '/ads' && <AdsManagerPage />}

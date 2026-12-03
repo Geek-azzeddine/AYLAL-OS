@@ -24,7 +24,7 @@ export function getAdminStats() {
     activeProductions: db.orders.filter((o) =>
       ['deposit_paid', 'in_production'].includes(o.status)
     ).length,
-    pendingTransfers: customers.reduce((sum, c) => sum + c.pendingTransfers.length, 0),
+    pendingTransfers: customers.reduce((sum, c) => sum + (c.pendingTransfers || []).length, 0),
     activeCampaigns: activeCampaigns.length,
     activePromos: (db.promos || []).filter((p) => p.active).length,
   };

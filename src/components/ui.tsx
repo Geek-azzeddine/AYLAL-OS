@@ -176,11 +176,13 @@ export function AlertBanner({
   tone = 'info',
   title,
   message,
+  action,
   onClose,
 }: {
   tone?: 'info' | 'success' | 'warning' | 'error';
   title?: string;
   message: string;
+  action?: React.ReactNode;
   onClose?: () => void;
 }) {
   const styles = {
@@ -192,9 +194,10 @@ export function AlertBanner({
 
   return (
     <div className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${styles[tone]}`}>
-      <div className="space-y-0.5">
+      <div className="space-y-1.5 min-w-0">
         {title && <p className="font-semibold">{title}</p>}
         <p className="text-sm opacity-95">{message}</p>
+        {action && <div className="flex flex-wrap items-center gap-3 pt-0.5">{action}</div>}
       </div>
       {onClose && (
         <button

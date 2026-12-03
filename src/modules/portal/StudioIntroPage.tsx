@@ -10,7 +10,7 @@ export function StudioIntroPage() {
 
   const handleGetStarted = () => {
     if (!currentUser) {
-      navigateTo('/login');
+      navigateTo('/register');
       return;
     }
     navigateTo(currentUser.role === 'admin' ? '/admin' : '/brand');
@@ -29,13 +29,13 @@ export function StudioIntroPage() {
               Créez votre marque textile, produisez au Maroc et vendez en ligne.
             </h1>
             <p className="text-base sm:text-lg text-teal-100/90 max-w-2xl leading-relaxed">
-              AYLAL réunit en un seul espace la création de votre marque en 8 étapes, le simulateur
+              AYLAL réunit en un seul espace la création de votre marque en 7 étapes, le simulateur
               sur mannequins IA, le suivi de production Sanaa sans prix publics et vos outils vidéo,
               réseaux sociaux et publicité.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Button size="lg" variant="saffron" onClick={handleGetStarted}>
-                Lancer le parcours 8 étapes
+                Lancer le parcours 7 étapes
                 <ArrowRight className="w-4 h-4" />
               </Button>
               <Button
@@ -60,7 +60,7 @@ export function StudioIntroPage() {
                   <span className="text-xs font-semibold text-[#0E8C8A]">Dès 79 MAD / mois</span>
                 </div>
                 <p className="text-xs text-slate-600">
-                  Parcours de création en 8 étapes, boutique WooCommerce, outils photo (3 gratuits/jour) et génération vidéo par tokens.
+                  Parcours de création en 7 étapes, boutique WooCommerce, outils photo (3 gratuits/jour) et génération vidéo par tokens.
                 </p>
               </div>
               <div className="rounded-xl bg-[#073938] border border-[#E8A33D]/50 text-white p-4 space-y-1.5">
@@ -115,9 +115,9 @@ export function StudioIntroPage() {
             <div className="w-10 h-10 rounded-xl bg-[#E6F4F3] text-[#0E8C8A] flex items-center justify-center">
               <Layers className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-slate-900">3. Domaine & Template Woo</h3>
+            <h3 className="text-base font-bold text-slate-900">3. Registrar.ma, Namecheap & OMPIC</h3>
             <p className="text-sm text-slate-600">
-              Vérifiez la disponibilité des domaines (.ma, .com, .shop), choisissez un thème WooCommerce et fixez vos prix de vente en MAD.
+              Vérifiez votre nom sur Namecheap (.com, .shop) ou Registrar.ma (.ma), lancez votre boutique WooCommerce et confiez l’OMPIC à nos partenaires comptables.
             </p>
           </Card>
 
